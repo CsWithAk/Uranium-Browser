@@ -1,8 +1,15 @@
-#  Uranium Browser
+# Uranium Browser
+
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-1.0.0-blue?style=for-the-badge" alt="Uranium Browser"/>
+  <img src="Browser-Preview\Uranium_Browser_V.1.0.0.png" alt="Uranium Browser - Home Screen Preview" width="100%"/>
 </p>
-### Browse Freely. Stay in Control. Experience a Better Web.
+
+<p align="center">
+  <strong>Uranium Browser Home Page</strong>
+</p>
+
+
+### Browse Freely. Stay in Your Comfort. Experience a Better Web.
 
 **Uranium Browser** is a modern, privacy-focused desktop web browser built with Electron and Chromium. Designed to provide a clean browsing experience with multi-profile isolation, built-in ad and tracker protection, secure local password management, and practical productivity tools.
 
@@ -350,7 +357,7 @@ Building practical software solutions with a focus on modern technologies, perfo
 <p align="center">
   <strong>☢️ Uranium Browser</strong>
   <br/>
-  Browse Freely. Stay in Control.
+  Browse Freely. Stay in Your Comfort.
   <br/><br/>
   If you find this project interesting, consider giving it a ⭐ on GitHub!
 </p>
