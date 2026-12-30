@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uranium Browser — New Tab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .shortcut-card { min-height: 92px; }
+    .shortcut-remove { position:absolute; top:5px; right:5px; z-index:5; width:23px; height:23px; display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.18); border-radius:999px; background:rgba(127,29,29,.92); color:#fff; font-size:18px; line-height:1; opacity:0; transform:scale(.85); transition:opacity .15s ease, transform .15s ease, background .15s ease; cursor:pointer; }
+    .shortcut-card:hover .shortcut-remove, .shortcut-card:focus-within .shortcut-remove { opacity:1; transform:scale(1); }
+    .shortcut-remove:hover { background:rgba(220,38,38,.98); }
+    .shortcut-remove:focus-visible { opacity:1; outline:2px solid var(--accent-1); outline-offset:2px; }
+    @media (hover:none) { .shortcut-remove { opacity:1; transform:none; } }
+    /* Keep the search engine picker above dashboard widgets and overlays. */
+    #searchForm { position: relative; z-index: 1000; isolation: auto; }
+    #searchForm > .relative { position: relative; z-index: 1001; }
+    #engineMenu { z-index: 2147483000 !important; position: absolute !important; box-shadow: 0 18px 45px rgba(0,0,0,.65); }
+    :root {
+      --bg-base: #0a0f1c;
+      --accent-1: #00f5d4; /* Cyan */
+      --accent-2: #39ff14; /* Neon Green */
+      --accent-glow: rgba(0, 245, 212, 0.25);
+      --accent-glow-2: rgba(57, 255, 20, 0.18);
+      --glass-bg: rgba(15, 23, 42, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --glass-hover: rgba(30, 41, 59, 0.72);
+    }
+
+    [data-theme="plasma"] {
+      --accent-1: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --accent-glow-2: rgba(129, 140, 248, 0.22);
+    }
+
+    [data-theme="solar"] {
+      --accent-1: #fbbf24;
+      --accent-2: #fb7185;
+      --accent-glow: rgba(251, 191, 36, 0.26);
+      --accent-glow-2: rgba(251, 113, 133, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Ambient Animated Background Glows */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.65;
+      transition: background 0.6s ease;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 48vw;
+      height: 48vw;
+      max-width: 680px;
+      max-height: 680px;
+      top: -18%;
+      left: 12%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    }
+
+    .orb-2 {
+      width: 42vw;
+      height: 42vw;
+      max-width: 560px;
+      max-height: 560px;
+      bottom: -15%;
+      right: 10%;
+      background: radial-gradient(circle, var(--accent-glow-2) 0%, transparent 70%);
+      animation-delay: -6s;
+      animation-duration: 22s;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: 
+        linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at 50% 45%, black 15%, transparent 75%);
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.12); }
+    }
+
+    /* Glassmorphism Utilities */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-interactive {
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-interactive:hover {
+      background: var(--glass-hover);
+      border-color: color-mix(in srgb, var(--accent-1) 45%, transparent);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px -8px var(--accent-glow);
+    }
+
+    .search-shell:focus-within {
+      border-color: color-mix(in srgb, var(--accent-1) 65%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-1) 15%, transparent), 0 18px 40px -12px var(--accent-glow);
+    }
+
+    /* Atomic SVG Animations */
+    @keyframes orbitSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes orbitReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes corePulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    .ring-1 {
+      transform-origin: 50px 50px;
+      animation: orbitSlow 14s linear infinite;
+    }
+    .ring-2 {
+      transform-origin: 50px 50px;
+      animation: orbitReverse 18s linear infinite;
+    }
+    .atomic-core {
+      transform-origin: 50px 50px;
+      animation: corePulse 3.2s ease-in-out infinite;
+    }
+
+    .accent-gradient-text {
+      background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .accent-bg {
+      background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+    }
+
+    .accent-dot {
+      background-color: var(--accent-1);
+      box-shadow: 0 0 10px var(--accent-1);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+
+    /* Toggle Switch */
+    .toggle-checkbox:checked + .toggle-track {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    }
+    .toggle-checkbox:checked + .toggle-track .toggle-thumb {
+      transform: translateX(18px);
+    }
+
+    .uranium-workspace{position:relative;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding:9px 12px;border-radius:16px;margin-top:18px}
+    .workspace-label{font-size:10px;letter-spacing:.16em;color:#8292ad;font-weight:800;margin:0 8px 0 3px}
+    .uranium-workspace button{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.045);color:#dce7f7;border-radius:10px;padding:8px 11px;font-size:12px;cursor:pointer;transition:.2s}
+    .uranium-workspace button:hover{background:rgba(0,245,212,.12);border-color:var(--accent-1);color:white;transform:translateY(-1px)}
+    .home-preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .home-preset{display:grid;grid-template-columns:22px 1fr;grid-template-rows:auto auto;align-items:center;gap:1px 8px;text-align:left;padding:8px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.035);color:#e7eefb;font-size:11px;cursor:pointer}
+    .home-preset.active,.home-preset:hover{border-color:var(--accent-1);background:rgba(0,245,212,.09)}
+    .home-preset small{grid-column:2;color:#8998b1;font-size:9px}
+    .preset-swatch{grid-row:1/3;width:20px;height:20px;border-radius:7px;background:linear-gradient(135deg,#00f5d4,#39ff14)}
+    .preset-aurora{background:linear-gradient(135deg,#9b72ff,#19a8c4)}.preset-bento{background:linear-gradient(135deg,#5277bd,#1b2945)}
+    .preset-minimal{background:linear-gradient(135deg,#6b7892,#28364c)}.preset-focus{background:linear-gradient(135deg,#7895b8,#263a57)}
+    .preset-productivity{background:linear-gradient(135deg,#25b58c,#203b55)}.preset-newsroom{background:linear-gradient(135deg,#5377a8,#253a5c)}
+    .preset-developer{background:linear-gradient(135deg,#08c4d8,#15516a)}.preset-glass{background:linear-gradient(135deg,#a78bfa,#2dd4bf)}
+    .preset-midnight{background:linear-gradient(135deg,#4b527d,#101426)}.preset-ocean{background:linear-gradient(135deg,#0ea5e9,#115e59)}
+    .preset-sunset{background:linear-gradient(135deg,#fb7185,#7c3aed)}.preset-classic{background:linear-gradient(135deg,#607da8,#253652)}
+    .gallery-preset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .gallery-preset{min-height:112px;text-align:left;border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:12px;background:rgba(255,255,255,.04);color:#eef4ff;cursor:pointer}
+    .gallery-preset:hover,.gallery-preset.active{border-color:var(--accent-1);box-shadow:0 0 0 2px var(--accent-glow)}
+    .gallery-preset .preset-swatch{display:block;width:100%;height:36px;margin-bottom:9px;border-radius:8px}
+    .gallery-preset strong{display:block;font-size:12px}.gallery-preset small{display:block;color:#9aa9c1;font-size:10px;margin-top:4px}
+    body[data-home-preset="aurora"]{--accent-1:#a78bfa;--accent-2:#22d3ee;--accent-glow:rgba(167,139,250,.28);--accent-glow-2:rgba(34,211,238,.2)}
+    body[data-home-preset="bento"]{--accent-1:#60a5fa;--accent-2:#818cf8;--accent-glow:rgba(96,165,250,.25);--accent-glow-2:rgba(129,140,248,.18)}
+    body[data-home-preset="minimal"]{--accent-1:#94a3b8;--accent-2:#64748b;--accent-glow:rgba(148,163,184,.18);--accent-glow-2:rgba(100,116,139,.15)}
+    body[data-home-preset="focus"]{--accent-1:#7dd3fc;--accent-2:#818cf8;--accent-glow:rgba(125,211,252,.25);--accent-glow-2:rgba(129,140,248,.2)}
+    body[data-home-preset="productivity"]{--accent-1:#34d399;--accent-2:#2dd4bf;--accent-glow:rgba(52,211,153,.23);--accent-glow-2:rgba(45,212,191,.18)}
+    body[data-home-preset="newsroom"]{--accent-1:#93c5fd;--accent-2:#60a5fa;--accent-glow:rgba(147,197,253,.22);--accent-glow-2:rgba(96,165,250,.18)}
+    body[data-home-preset="developer"]{--accent-1:#22d3ee;--accent-2:#38bdf8;--accent-glow:rgba(34,211,238,.25);--accent-glow-2:rgba(56,189,248,.18)}
+    body[data-home-preset="glass"]{--accent-1:#c4b5fd;--accent-2:#5eead4;--accent-glow:rgba(196,181,253,.26);--accent-glow-2:rgba(94,234,212,.2)}
+    body[data-home-preset="midnight"]{--accent-1:#818cf8;--accent-2:#a5b4fc;--accent-glow:rgba(129,140,248,.2);--accent-glow-2:rgba(165,180,252,.16)}
+    body[data-home-preset="ocean"]{--accent-1:#38bdf8;--accent-2:#2dd4bf;--accent-glow:rgba(56,189,248,.24);--accent-glow-2:rgba(45,212,191,.18)}
+    body[data-home-preset="sunset"]{--accent-1:#fb7185;--accent-2:#fbbf24;--accent-glow:rgba(251,113,133,.23);--accent-glow-2:rgba(251,191,36,.16)}
+    body[data-home-preset="classic"]{--accent-1:#93c5fd;--accent-2:#a5b4fc;--accent-glow:rgba(147,197,253,.2);--accent-glow-2:rgba(165,180,252,.15)}
+    body[data-home-density="compact"] .uranium-workspace{padding:6px 9px;margin-top:10px}
+    @media(max-width:700px){.gallery-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-label{width:100%}.uranium-workspace button{flex:1}}
+
+  
+    /* Phase 6: simplified dashboard header and weather beside the clock */
+    .home-header-spacer{min-width:1px;min-height:1px}
+    .clock-weather-row{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
+    #clockWidget{display:block}
+    .home-weather-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:88px;padding:10px 16px;border-radius:18px;line-height:1.15}
+    .home-weather-card .weather-temp{font-size:22px;font-weight:800;color:#f8fafc;letter-spacing:-.04em}
+    .home-weather-card .weather-location{font-size:11px;font-weight:600;color:#9caec7;margin-top:5px;letter-spacing:.04em}
+    @media(max-width:560px){#clockWidget{gap:12px}.home-weather-card{min-width:72px;padding:8px 11px}.home-weather-card .weather-temp{font-size:18px}}
+</style>
+</head>
+<body class="antialiased selection:bg-teal-400/30 selection:text-teal-200">
+  <!-- Ambient Background -->
+  <div class="ambient-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+  <div class="grid-overlay"></div>
+
+  <!-- Main App Wrapper -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-4 sm:px-8 py-5 sm:py-6 max-w-6xl mx-auto">
+
+    <!-- 1. TOP BAR -->
+    <header class="flex items-center justify-between gap-4">
+      <div class="home-header-spacer" aria-hidden="true"></div>
+
+      <div class="home-header-spacer" aria-hidden="true"></div>
+    </header>
+
+
+
+    <!-- 2. CENTER HERO SECTION -->
+    <main class="flex-1 flex flex-col items-center justify-center my-8 sm:my-10 gap-8 w-full">
+
+      <!-- Brand Logo + Clock Block -->
+      <div class="flex flex-col items-center text-center gap-4">
+        <!-- Animated Uranium SVG Logo Mark -->
+        <div class="flex items-center gap-3.5">
+          <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden drop-shadow-[0_0_22px_var(--accent-glow)]">
+            <img src="assets/uranium-atom.webp" alt="Uranium atom logo" class="w-full h-full object-cover rounded-full" />
+          </div>
+          <div class="text-left">
+            <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-none">
+              Uranium
+            </h1>
+            <p class="text-[11px] uppercase tracking-[0.26em] font-semibold mt-1 accent-gradient-text">
+              Browser
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Digital Clock & Greeting with adjacent weather -->
+        <div class="clock-weather-row">
+        <div id="clockWidget" class="mt-1 transition-opacity duration-300">
+          <div id="liveClock" class="font-display text-5xl sm:text-6xl font-bold tracking-tight text-white tabular-nums">
+            10:35<span class="text-2xl sm:text-3xl font-medium text-slate-400 ml-1">:00</span>
+          </div>
+          <p class="text-sm sm:text-base text-slate-400 mt-1.5 font-medium">
+            <span id="greetingText" class="text-slate-200">Good evening</span>
+            <span class="mx-2 text-slate-600">•</span>
+            <span id="liveDate">Thursday, December 24, 2026</span>
+          </p>
+        </div>
+        <div id="weatherWidget" class="home-weather-card glass" aria-label="Current weather">
+          <span class="weather-temp" id="weatherTemperature">--°C</span>
+          <span class="weather-location" id="weatherLocation">Jaipur</span>
+        </div>
+        </div>
+      </div>
+
+      <!-- Glassmorphic Search Bar -->
+      <div class="w-full max-w-2xl">
+        <form id="searchForm" class="search-shell glass rounded-2xl p-2 flex items-center gap-2 transition-all duration-300">
+          <!-- Engine Selector Pill -->
+          <div class="relative shrink-0">
+            <button type="button" id="engineBtn" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-sm font-medium text-slate-200 transition-colors cursor-pointer">
+              <span id="engineBadge" class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold accent-bg text-slate-950">G</span>
+              <span id="engineName" class="hidden sm:inline">Google</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div id="engineMenu" class="hidden absolute left-0 top-full mt-2 w-44 glass rounded-xl p-1.5 z-30 shadow-2xl border border-white/10">
+              <button type="button" data-engine="google" class="engine-option w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/10 transition-colors text-left cursor-pointer">
+                <span class="w-5 h-5 rounded bg-sky-400/20 text-sky-300 flex items-center justify-center text-xs font-bold">G</span>
+                Google
+              </button>
+              <button type="button" data-engine="duckduckgo" class="engine-option w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/10 transition-colors text-left cursor-pointer">
+                <span class="w-5 h-5 rounded bg-orange-400/20 text-orange-300 flex items-center justify-center text-xs font-bold">D</span>
+                DuckDuckGo
+              </button>
+              <button type="button" data-engine="bing" class="engine-option w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/10 transition-colors text-left cursor-pointer">
+                <span class="w-5 h-5 rounded bg-teal-400/20 text-teal-300 flex items-center justify-center text-xs font-bold">B</span>
+                Bing
+              </button>
+              <button type="button" data-engine="brave" class="engine-option w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/10 transition-colors text-left cursor-pointer">
+                <span class="w-5 h-5 rounded bg-orange-400/20 text-orange-300 flex items-center justify-center text-xs font-bold">B</span>
+                Brave Search
+              </button>
+              <button type="button" data-engine="youtube" class="engine-option w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/10 transition-colors text-left cursor-pointer">
+                <span class="w-5 h-5 rounded bg-rose-400/20 text-rose-300 flex items-center justify-center text-xs font-bold">Y</span>
+                YouTube
+              </button>
+            </div>
+          </div>
+
+          <!-- Input -->
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search the web privately or enter a URL..."
+            autocomplete="off"
+            class="flex-1 bg-transparent text-white placeholder-slate-400 text-sm sm:text-base px-2 py-2 outline-none min-w-0"
+          />
+
+          <!-- Submit Button -->
+          <button type="submit" aria-label="Search" class="shrink-0 accent-bg text-slate-950 font-semibold rounded-xl px-4 py-2.5 text-sm flex items-center gap-1.5 hover:opacity-95 active:scale-95 transition-all cursor-pointer shadow-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+            </svg>
+            <span class="hidden sm:inline">Search</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- 3. QUICK ACCESS SPEED DIAL GRID -->
+      <section id="speedDialSection" class="w-full max-w-3xl transition-opacity duration-300">
+        <div id="speedDialGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-3 sm:gap-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. BOTTOM PRIVACY & SPEED DASHBOARD -->
+    <footer id="statsSection" class="w-full max-w-3xl mx-auto pt-4 transition-opacity duration-300">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="glass rounded-2xl px-4 py-3.5 flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center shrink-0" style="color: var(--accent-1)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display text-xl font-bold text-white tabular-nums" data-target="0" id="statTrackers">0</div>
+            <div class="text-xs text-slate-400 font-medium">Bookmarks saved</div>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl px-4 py-3.5 flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center shrink-0" style="color: var(--accent-2)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display text-xl font-bold text-white tabular-nums"><span data-target="0" id="statBandwidth">0</span></div>
+            <div class="text-xs text-slate-400 font-medium">History entries</div>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl px-4 py-3.5 flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center shrink-0" style="color: var(--accent-1)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display text-xl font-bold text-white tabular-nums"><span data-target="0" id="statTime">0</span></div>
+            <div class="text-xs text-slate-400 font-medium">Downloads recorded</div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- SLIDE-OUT SETTINGS PANEL -->
+  <div id="settingsBackdrop" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40"></div>
+  <aside id="settingsDrawer" class="fixed top-0 right-0 h-full w-80 max-w-[90vw] glass border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 ease-out p-6 flex flex-col justify-between">
+    <div class="space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-lg font-bold text-white">Customize</h2>
+          <p class="text-xs text-slate-400">Uranium New Tab appearance</p>
+        </div>
+        <button id="closeSettingsBtn" aria-label="Close Settings" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Theme Switcher -->
+      <div class="space-y-3">
+        <label class="text-xs uppercase tracking-wider font-semibold text-slate-400">Accent Glow Theme</label>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" data-theme-choice="uranium" class="theme-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm text-white transition-all cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <span class="w-4 h-4 rounded-full bg-gradient-to-br from-[#00f5d4] to-[#39ff14]"></span>
+              Uranium Green / Cyan
+            </span>
+            <span class="theme-check w-2 h-2 rounded-full bg-[#00f5d4]"></span>
+          </button>
+          <button type="button" data-theme-choice="plasma" class="theme-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-transparent text-sm text-slate-300 transition-all cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <span class="w-4 h-4 rounded-full bg-gradient-to-br from-[#38bdf8] to-[#818cf8]"></span>
+              Plasma Blue
+            </span>
+            <span class="theme-check hidden w-2 h-2 rounded-full bg-[#38bdf8]"></span>
+          </button>
+          <button type="button" data-theme-choice="solar" class="theme-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-transparent text-sm text-slate-300 transition-all cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <span class="w-4 h-4 rounded-full bg-gradient-to-br from-[#fbbf24] to-[#fb7185]"></span>
+              Solar Amber
+            </span>
+            <span class="theme-check hidden w-2 h-2 rounded-full bg-[#fbbf24]"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-2 border-t border-white/10">
+        <label class="text-xs uppercase tracking-wider font-semibold text-slate-400">Homepage designs</label>
+        <div id="homePresetGrid" class="home-preset-grid"><button type="button" class="home-preset" data-home-preset="uranium"><span class="preset-swatch preset-uranium"></span><span>Uranium</span><small>Signature green + cyan</small></button><button type="button" class="home-preset" data-home-preset="aurora"><span class="preset-swatch preset-aurora"></span><span>Aurora</span><small>Violet atmospheric glow</small></button><button type="button" class="home-preset" data-home-preset="bento"><span class="preset-swatch preset-bento"></span><span>Bento Grid</span><small>Compact modular cards</small></button><button type="button" class="home-preset" data-home-preset="minimal"><span class="preset-swatch preset-minimal"></span><span>Minimal</span><small>Clean, quiet workspace</small></button><button type="button" class="home-preset" data-home-preset="focus"><span class="preset-swatch preset-focus"></span><span>Focus Mode</span><small>Centered clock and search</small></button><button type="button" class="home-preset" data-home-preset="productivity"><span class="preset-swatch preset-productivity"></span><span>Productivity</span><small>Work-first layout</small></button><button type="button" class="home-preset" data-home-preset="newsroom"><span class="preset-swatch preset-newsroom"></span><span>Newsroom</span><small>Content-focused style</small></button><button type="button" class="home-preset" data-home-preset="developer"><span class="preset-swatch preset-developer"></span><span>Developer</span><small>Technical cyan palette</small></button><button type="button" class="home-preset" data-home-preset="glass"><span class="preset-swatch preset-glass"></span><span>Glassmorphism</span><small>Translucent glass panels</small></button><button type="button" class="home-preset" data-home-preset="midnight"><span class="preset-swatch preset-midnight"></span><span>Midnight</span><small>Deep low-light theme</small></button><button type="button" class="home-preset" data-home-preset="ocean"><span class="preset-swatch preset-ocean"></span><span>Ocean</span><small>Blue and teal palette</small></button><button type="button" class="home-preset" data-home-preset="sunset"><span class="preset-swatch preset-sunset"></span><span>Sunset</span><small>Warm dusk gradients</small></button><button type="button" class="home-preset" data-home-preset="classic"><span class="preset-swatch preset-classic"></span><span>Classic</span><small>Traditional dark style</small></button></div>
+        <p class="text-xs text-slate-500">Your selection is saved automatically. Open Browser settings in the toolbar, then choose Home designs to customize the look.</p>
+      </div>
+
+      <!-- Widget Toggles -->
+      <div class="space-y-3 pt-2 border-t border-white/10">
+        <label class="text-xs uppercase tracking-wider font-semibold text-slate-400">Widgets</label>
+
+        <label class="flex items-center justify-between cursor-pointer py-1">
+          <span class="text-sm text-slate-200">Weather Pill</span>
+          <input type="checkbox" id="toggleWeather" checked class="toggle-checkbox sr-only">
+          <div class="toggle-track w-10 h-5 bg-slate-700 rounded-full relative transition-colors">
+            <div class="toggle-thumb w-4 h-4 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform"></div>
+          </div>
+        </label>
+
+        <label class="flex items-center justify-between cursor-pointer py-1">
+          <span class="text-sm text-slate-200">Clock & Greeting</span>
+          <input type="checkbox" id="toggleClock" checked class="toggle-checkbox sr-only">
+          <div class="toggle-track w-10 h-5 bg-slate-700 rounded-full relative transition-colors">
+            <div class="toggle-thumb w-4 h-4 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform"></div>
+          </div>
+        </label>
+
+        <label class="flex items-center justify-between cursor-pointer py-1">
+          <span class="text-sm text-slate-200">Quick Access Grid</span>
+          <input type="checkbox" id="toggleSpeedDial" checked class="toggle-checkbox sr-only">
+          <div class="toggle-track w-10 h-5 bg-slate-700 rounded-full relative transition-colors">
+            <div class="toggle-thumb w-4 h-4 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform"></div>
+          </div>
+        </label>
+
+        <label class="flex items-center justify-between cursor-pointer py-1">
+          <span class="text-sm text-slate-200">Privacy Dashboard</span>
+          <input type="checkbox" id="toggleStats" checked class="toggle-checkbox sr-only">
+          <div class="toggle-track w-10 h-5 bg-slate-700 rounded-full relative transition-colors">
+            <div class="toggle-thumb w-4 h-4 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform"></div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="text-xs text-slate-500 pt-4 border-t border-white/10">
+      Uranium Browser • Atomic-inspired interface
+    </div>
+  </aside>
+
+  <!-- HOME DESIGN GALLERY -->
+  <div id="designGallery" class="hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-md p-4 flex items-center justify-center">
+    <section class="glass w-full max-w-4xl max-h-[88vh] overflow-auto rounded-2xl p-5 sm:p-7">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div><h2 class="font-display text-xl font-bold">Choose your Uranium homepage</h2><p class="text-sm text-slate-400 mt-1">Select a design. Your choice will be remembered on this device.</p></div>
+        <button id="closeDesignGallery" class="rounded-lg px-3 py-2 bg-white/10 hover:bg-white/15" aria-label="Close">×</button>
+      </div>
+      <div id="galleryPresetGrid" class="gallery-preset-grid"></div>
+      <div class="flex flex-wrap gap-2 justify-end mt-5">
+        <button id="openClassicDashboard" class="rounded-xl px-4 py-2.5 bg-white/10 hover:bg-white/15 text-sm">Open Classic Dashboard</button>
+        <button id="galleryDone" class="accent-bg text-slate-950 rounded-xl px-4 py-2.5 text-sm font-semibold">Done</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADD SHORTCUT MODAL -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="glass w-full max-w-sm rounded-2xl p-6 border border-white/10 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-lg font-bold text-white">Add Shortcut</h3>
+        <button id="closeModalBtn" aria-label="Close modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="addShortcutForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Name</label>
+          <input id="shortcutName" type="text" required placeholder="e.g., Figma" class="w-full bg-slate-900/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-teal-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">URL</label>
+          <input id="shortcutUrl" type="text" required placeholder="https://figma.com" class="w-full bg-slate-900/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-teal-400">
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-white/10 cursor-pointer">Cancel</button>
+          <button type="submit" class="accent-bg text-slate-950 font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer hover:opacity-95">Save Shortcut</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 transition-all duration-300 glass rounded-full px-5 py-2.5 text-sm font-medium text-white flex items-center gap-2 z-50 pointer-events-none">
+    <span class="w-2 h-2 rounded-full accent-dot"></span>
+    <span id="toastText">Notification</span>
+  </div>
+
+  <script>
+    // --- Toast Helper ---
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // --- Live Digital Clock & Dynamic Greeting ---
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('liveClock').innerHTML = `${h}:${m}<span class="text-2xl sm:text-3xl font-medium text-slate-400 ml-1">:${s}</span>`;
+
+      const hour = now.getHours();
+      let greeting = 'Good evening';
+      if (hour >= 5 && hour < 12) greeting = 'Good morning';
+      else if (hour >= 12 && hour < 17) greeting = 'Good afternoon';
+      else if (hour >= 17 && hour < 22) greeting = 'Good evening';
+      else greeting = 'Good night';
+      document.getElementById('greetingText').textContent = greeting;
+
+      const dateStr = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      document.getElementById('liveDate').textContent = dateStr;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // --- Multi-Engine Search Bar ---
+    const engines = {
+      google: { name: 'Google', badge: 'G', url: 'https://www.google.com/search?q=' },
+      duckduckgo: { name: 'DuckDuckGo', badge: 'D', url: 'https://duckduckgo.com/?q=' },
+      bing: { name: 'Bing', badge: 'B', url: 'https://www.bing.com/search?q=' },
+      brave: { name: 'Brave', badge: 'B', url: 'https://search.brave.com/search?q=' },
+      youtube: { name: 'YouTube', badge: 'Y', url: 'https://www.youtube.com/results?search_query=' }
+    };
+    let currentEngine = 'google';
+
+    const engineBtn = document.getElementById('engineBtn');
+    const engineMenu = document.getElementById('engineMenu');
+    engineBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      engineMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', () => engineMenu.classList.add('hidden'));
+
+    document.querySelectorAll('.engine-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentEngine = btn.dataset.engine;
+        const eng = engines[currentEngine];
+        document.getElementById('engineName').textContent = eng.name;
+        document.getElementById('engineBadge').textContent = eng.badge;
+        engineMenu.classList.add('hidden');
+        showToast(`Search engine set to ${eng.name}`);
+      });
+    });
+
+    document.getElementById('searchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const query = document.getElementById('searchInput').value.trim();
+      if (!query) return;
+      const isUrl = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/\S*)?$/.test(query);
+      const targetUrl = isUrl
+        ? (query.startsWith('http') ? query : 'https://' + query)
+        : engines[currentEngine].url + encodeURIComponent(query);
+      showToast(`Searching "${query}" via ${engines[currentEngine].name}`);
+      if (window.uraniumDashboard?.openURL) window.uraniumDashboard.openURL(targetUrl);
+      else window.location.href = targetUrl;
+    });
+
+    // --- Speed Dial Shortcuts ---
+    const defaultShortcuts = [
+      { name: 'YouTube', url: 'https://youtube.com', color: '#ff4e45', glyph: '▶' },
+      { name: 'GitHub', url: 'https://github.com', color: '#e2e8f0', glyph: 'GH' },
+      { name: 'ChatGPT', url: 'https://chat.openai.com', color: '#10a37f', glyph: 'AI' },
+      { name: 'Gmail', url: 'https://mail.google.com', color: '#ea4335', glyph: 'M' },
+      { name: 'Reddit', url: 'https://reddit.com', color: '#ff6314', glyph: 'R' },
+      { name: 'Spotify', url: 'https://open.spotify.com', color: '#1db954', glyph: '♪' },
+      { name: 'Wikipedia', url: 'https://wikipedia.org', color: '#cbd5e1', glyph: 'W' }
+    ];
+
+    let shortcuts = [];
+    try {
+      const saved = localStorage.getItem('uranium_shortcuts');
+      const parsed = saved ? JSON.parse(saved) : defaultShortcuts;
+      shortcuts = Array.isArray(parsed) ? parsed.filter(item => item && typeof item.name === 'string' && typeof item.url === 'string') : defaultShortcuts;
+    } catch {
+      shortcuts = defaultShortcuts;
+    }
+
+    function persistShortcuts() {
+      try {
+        localStorage.setItem('uranium_shortcuts', JSON.stringify(shortcuts));
+        return true;
+      } catch {
+        showToast('Could not save shortcuts. Browser storage may be full.');
+        return false;
+      }
+    }
+
+    function renderShortcuts() {
+      const grid = document.getElementById('speedDialGrid');
+      grid.innerHTML = '';
+
+      shortcuts.forEach((item, index) => {
+        const card = document.createElement('a');
+        card.href = item.url;
+        card.className = 'shortcut-card glass glass-interactive rounded-2xl p-3 flex flex-col items-center justify-center gap-2 text-center group cursor-pointer relative';
+        card.setAttribute('aria-label', `Open ${item.name}`);
+        card.addEventListener('click', (event) => {
+          event.preventDefault();
+          if (window.uraniumDashboard?.openURL) window.uraniumDashboard.openURL(item.url);
+          else window.location.href = item.url;
+        });
+
+        const glyph = document.createElement('div');
+        glyph.className = 'w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-sm font-bold transition-transform duration-200 group-hover:scale-110';
+        glyph.style.color = /^#[0-9a-f]{3,8}$/i.test(item.color || '') ? item.color : 'var(--accent-1)';
+        glyph.style.border = '1px solid rgba(255,255,255,0.06)';
+        glyph.textContent = String(item.glyph || item.name.slice(0, 2).toUpperCase());
+
+        const label = document.createElement('span');
+        label.className = 'text-xs font-medium text-slate-300 group-hover:text-white truncate w-full';
+        label.textContent = item.name;
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'shortcut-remove';
+        remove.textContent = '×';
+        remove.title = `Remove ${item.name}`;
+        remove.setAttribute('aria-label', `Remove ${item.name} shortcut`);
+        remove.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const removed = shortcuts.splice(index, 1)[0];
+          if (persistShortcuts()) {
+            renderShortcuts();
+            showToast(`Removed "${removed.name}" from Quick Access`);
+          } else {
+            shortcuts.splice(index, 0, removed);
+          }
+        });
+
+        card.append(glyph, label, remove);
+        grid.appendChild(card);
+      });
+
+      // Add Button
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'glass glass-interactive rounded-2xl p-3 flex flex-col items-center justify-center gap-2 text-center cursor-pointer border-dashed border-white/15';
+      addBtn.innerHTML = `
+        <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+        </div>
+        <span class="text-xs font-medium text-slate-400">Add</span>
+      `;
+      addBtn.addEventListener('click', () => {
+        document.getElementById('addModal').classList.remove('hidden');
+        document.getElementById('shortcutName').focus();
+      });
+      grid.appendChild(addBtn);
+    }
+    renderShortcuts();
+
+    // Add Shortcut Modal Logic
+    const addModal = document.getElementById('addModal');
+    const closeModal = () => addModal.classList.add('hidden');
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    addModal.addEventListener('click', (e) => { if (e.target === addModal) closeModal(); });
+
+    document.getElementById('addShortcutForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('shortcutName').value.trim();
+      let url = document.getElementById('shortcutUrl').value.trim();
+      if (!name || !url) return;
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://' + url;
+      }
+      const glyph = name.slice(0, 2).toUpperCase();
+      try {
+        const parsedUrl = new URL(url);
+        if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('Unsupported URL protocol');
+        url = parsedUrl.href;
+      } catch {
+        showToast('Please enter a valid website URL.');
+        return;
+      }
+      if (shortcuts.some(item => item.url.replace(/\/$/, '').toLowerCase() === url.replace(/\/$/, '').toLowerCase())) {
+        showToast('This website is already in Quick Access.');
+        return;
+      }
+      shortcuts.push({ name, url, color: '#00f5d4', glyph });
+      if (!persistShortcuts()) return;
+      renderShortcuts();
+      e.target.reset();
+      closeModal();
+      showToast(`Added "${name}" to Quick Access`);
+    });
+
+    // --- Settings Drawer & Theme Switcher ---
+    const settingsDrawer = document.getElementById('settingsDrawer');
+    const settingsBackdrop = document.getElementById('settingsBackdrop');
+
+    function openSettings() {
+      settingsBackdrop.classList.remove('hidden');
+      settingsDrawer.classList.remove('translate-x-full');
+    }
+    function closeSettings() {
+      settingsBackdrop.classList.add('hidden');
+      settingsDrawer.classList.add('translate-x-full');
+    }
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+    settingsBackdrop.addEventListener('click', closeSettings);
+
+    // Theme switching
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.themeChoice;
+        if (theme === 'uranium') {
+          document.documentElement.removeAttribute('data-theme');
+        } else {
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+        document.querySelectorAll('.theme-btn').forEach(b => {
+          b.classList.remove('border-white/10', 'text-white');
+          b.classList.add('border-transparent', 'text-slate-300');
+          b.querySelector('.theme-check').classList.add('hidden');
+        });
+        btn.classList.add('border-white/10', 'text-white');
+        btn.classList.remove('border-transparent', 'text-slate-300');
+        btn.querySelector('.theme-check').classList.remove('hidden');
+        showToast(`Theme switched to ${theme.charAt(0).toUpperCase() + theme.slice(1)}`);
+      });
+    });
+
+    // Widget visibility toggles
+    const togglePairs = [
+      ['toggleWeather', 'weatherWidget'],
+      ['toggleClock', 'clockWidget'],
+      ['toggleSpeedDial', 'speedDialSection'],
+      ['toggleStats', 'statsSection']
+    ];
+    togglePairs.forEach(([toggleId, targetId]) => {
+      document.getElementById(toggleId).addEventListener('change', (e) => {
+        const el = document.getElementById(targetId);
+        if (e.target.checked) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    });
+
+
+    // Current weather from Open-Meteo; no API key required. Jaipur is the default city.
+    (async function loadWeather() {
+      const conditionNames = {0:'Clear',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Drizzle',53:'Drizzle',55:'Drizzle',61:'Rain',63:'Rain',65:'Heavy rain',71:'Snow',80:'Showers',95:'Thunderstorm'};
+      try {
+        const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=26.9124&longitude=75.7873&current=temperature_2m,weather_code&timezone=Asia%2FKolkata');
+        if (!response.ok) throw new Error('Weather request failed');
+        const data = await response.json();
+        const current = data.current || {};
+        if (Number.isFinite(current.temperature_2m)) document.getElementById('weatherTemperature').textContent = `${Math.round(current.temperature_2m)}°C`;
+        document.getElementById('weatherLocation').textContent = 'Jaipur';
+      } catch {
+        document.getElementById('weatherLocation').textContent = 'Jaipur';
+        document.getElementById('weatherTemperature').textContent = '--°C';
+      }
+    })();
+
+    // Uranium Browser integration: route navigation and management through the desktop shell.
+    const homePresetNames = [
+      ['uranium','Uranium','Signature green + cyan'],['aurora','Aurora','Violet atmospheric glow'],
+      ['bento','Bento Grid','Compact modular cards'],['minimal','Minimal','Clean, quiet workspace'],
+      ['focus','Focus Mode','Centered clock and search'],['productivity','Productivity','Work-first layout'],
+      ['newsroom','Newsroom','Content-focused style'],['developer','Developer','Technical cyan palette'],
+      ['glass','Glassmorphism','Translucent glass panels'],['midnight','Midnight','Deep low-light theme'],
+      ['ocean','Ocean','Blue and teal palette'],['sunset','Sunset','Warm dusk gradients'],['classic','Classic','Traditional dark style']
+    ];
+    const savedHomePrefs = (() => { try { return JSON.parse(localStorage.getItem('uranium_home_preferences') || '{}'); } catch { return {}; } })();
+    function applyHomePreset(name, save=true) {
+      const allowed = homePresetNames.some(p => p[0] === name) ? name : 'uranium';
+      document.body.dataset.homePreset = allowed;
+      document.querySelectorAll('[data-home-preset]').forEach(b => b.classList.toggle('active', b.dataset.homePreset === allowed));
+      if (save) { try { localStorage.setItem('uranium_home_preferences', JSON.stringify({...savedHomePrefs, preset:allowed})); } catch {} }
+    }
+    applyHomePreset(savedHomePrefs.preset || 'uranium', false);
+    document.querySelectorAll('#homePresetGrid [data-home-preset]').forEach(btn => btn.addEventListener('click', () => {
+      applyHomePreset(btn.dataset.homePreset); showToast(`${btn.dataset.homePreset} homepage applied`);
+    }));
+    const gallery = document.getElementById('designGallery');
+    const galleryGrid = document.getElementById('galleryPresetGrid');
+    homePresetNames.forEach(([id,name,desc]) => {
+      const b=document.createElement('button'); b.type='button'; b.className='gallery-preset'; b.dataset.homePreset=id;
+      const sw=document.createElement('span'); sw.className=`preset-swatch preset-${id}`;
+      const strong=document.createElement('strong'); strong.textContent=name;
+      const small=document.createElement('small'); small.textContent=desc;
+      b.append(sw,strong,small); b.addEventListener('click',()=>{applyHomePreset(id);showToast(`${name} homepage applied`);});
+      galleryGrid.append(b);
+    });
+    function openGallery(){gallery.classList.remove('hidden');}
+    window.openUraniumHomeDesigns = openGallery;
+    window.openUraniumHomepageSettings = openSettings;
+    function closeGallery(){gallery.classList.add('hidden');}
+    document.getElementById('closeDesignGallery').addEventListener('click',closeGallery);
+    document.getElementById('galleryDone').addEventListener('click',closeGallery);
+    gallery.addEventListener('click',e=>{if(e.target===gallery)closeGallery();});
+    document.getElementById('openClassicDashboard').addEventListener('click',()=>{
+      if(window.uraniumDashboard?.openNewTab) window.uraniumDashboard.openNewTab('classic-dashboard');
+      else showToast('Classic dashboard is available inside the Uranium desktop app.');
+    });
+    document.querySelectorAll('[data-open-panel]').forEach(btn=>btn.addEventListener('click',()=>{
+      if(window.uraniumDashboard?.openPanel) window.uraniumDashboard.openPanel(btn.dataset.openPanel);
+      else showToast('Open this panel from the Uranium browser toolbar.');
+    }));
+    if(window.uraniumDashboard?.getState){
+      window.uraniumDashboard.getState().then(state=>{
+        const preferred=state?.settings?.searchEngine;
+        if(preferred && engines[preferred]) {
+          currentEngine=preferred;
+          document.getElementById('engineName').textContent=engines[preferred].name;
+          document.getElementById('engineBadge').textContent=engines[preferred].badge;
+        }
+        document.getElementById('statTrackers').textContent=state?.bookmarks?.length||0;
+        document.getElementById('statBandwidth').textContent=state?.history?.length||0;
+        document.getElementById('statTime').textContent=state?.downloads?.length||0;
+      }).catch(()=>{});
+      window.uraniumDashboard.onState?.(state=>{
+        document.getElementById('statTrackers').textContent=state?.bookmarks?.length||0;
+        document.getElementById('statBandwidth').textContent=state?.history?.length||0;
+        document.getElementById('statTime').textContent=state?.downloads?.length||0;
+      });
+    }
+
+  </script>
+</body>
+</html>

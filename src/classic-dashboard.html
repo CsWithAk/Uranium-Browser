@@ -1,0 +1,3707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uranium - New Tab</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --secondary: #FF6584;
+            --accent: #36D1DC;
+            --dark: #121826;
+            --darker: #0A0E17;
+            --light: #F5F7FF;
+            --card-bg: rgba(30, 33, 58, 0.7);
+            --glass: rgba(255, 255, 255, 0.05);
+            --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--dark);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .gradient-bg {
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle at 20% 50%, rgba(108, 99, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 101, 132, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 80%, rgba(54, 209, 220, 0.1) 0%, transparent 50%);
+            animation: rotate 30s linear infinite;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            filter: blur(40px);
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .logo:hover .logo-edit-btn {
+            opacity: 1;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+        }
+
+        .logo-text {
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: var(--transition);
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .logo-text:hover {
+            background: rgba(108, 99, 255, 0.1);
+        }
+
+        .logo-edit-btn {
+            position: absolute;
+            top: 50%;
+            right: -40px;
+            transform: translateY(-50%);
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            font-size: 0.9rem;
+        }
+
+        .logo-edit-btn:hover {
+            background: var(--primary);
+            opacity: 1 !important;
+        }
+
+        .logo-input-container {
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-input {
+            background: transparent;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 8px 15px;
+            color: var(--light);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            width: 200px;
+            outline: none;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .logo-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-input-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .logo-input-btn {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .logo-input-btn:hover {
+            background: var(--primary);
+        }
+
+        .logo-input-btn.save {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+        }
+
+        .logo-input-btn.cancel {
+            background: rgba(255, 101, 132, 0.1);
+            color: var(--secondary);
+        }
+
+        .logo-input-btn.cancel:hover {
+            background: rgba(255, 101, 132, 0.2);
+        }
+
+        /* Search Bar */
+        .search-container {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 40px;
+            position: relative;
+        }
+
+        .search-bar {
+            display: flex;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 50px;
+            padding: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+
+        .search-bar:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(108, 99, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 15px 25px;
+            color: var(--light);
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .search-btn {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            border: none;
+            border-radius: 50%;
+            width: 55px;
+            height: 55px;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-btn:hover {
+            transform: scale(1.05) rotate(90deg);
+        }
+
+        /* User Controls */
+        .user-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .control-btn {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .profile-btn {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            /* object-fit: cover; */
+            display: none;
+        }
+
+        .profile-placeholder {
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .profile-btn.has-image .profile-placeholder {
+            display: none;
+        }
+
+        .profile-btn.has-image .profile-image {
+            display: block;
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 10px;
+            height: 10px;
+            background: var(--secondary);
+            border-radius: 50%;
+        }
+
+        /* Profile Upload Modal */
+        .profile-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .profile-modal-content {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 40px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            text-align: center;
+        }
+
+        .profile-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 20px auto;
+            background: var(--glass);
+            border: 3px solid var(--primary);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .profile-preview-placeholder {
+            font-size: 3rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .profile-upload-btn {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .profile-upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .profile-upload-input {
+            display: none;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        /* Search History Dropdown */
+        .search-history-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            margin-top: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: none;
+            z-index: 1000;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .search-history-dropdown.active {
+            display: block;
+        }
+
+        .search-history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .search-history-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .clear-history-btn {
+            background: rgba(255, 101, 132, 0.1);
+            border: 1px solid rgba(255, 101, 132, 0.3);
+            color: var(--secondary);
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .clear-history-btn:hover {
+            background: rgba(255, 101, 132, 0.2);
+        }
+
+        .search-history-list {
+            padding: 10px 0;
+        }
+
+        .search-history-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .search-history-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-history-item:hover {
+            background: rgba(108, 99, 255, 0.1);
+        }
+
+        .search-history-icon {
+            color: var(--accent);
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .search-history-content {
+            flex: 1;
+        }
+
+        .search-history-query {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .search-history-time {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-history-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .search-history-item:hover .search-history-actions {
+            opacity: 1;
+        }
+
+        .search-history-action-btn {
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            color: var(--light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .search-history-action-btn:hover {
+            background: var(--primary);
+        }
+
+        .empty-search-history {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .empty-search-history i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--glass);
+        }
+
+        /* Search Suggestions */
+        .search-suggestions {
+            padding: 10px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .search-suggestion-title {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .search-suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .search-suggestion-item:hover {
+            background: rgba(108, 99, 255, 0.1);
+        }
+
+        .search-suggestion-icon {
+            color: var(--accent);
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .search-suggestion-text {
+            font-size: 0.95rem;
+        }
+
+        /* Main Clock Section */
+        .clock-section {
+            grid-column: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: top;
+            padding: 20px 0;
+        }
+
+        .clock-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 50px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .clock-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: 0.5s;
+        }
+
+        .clock-card:hover::before {
+            left: 100%;
+        }
+
+        .time {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: 5px;
+            text-shadow: 0 0 30px rgba(54, 209, 220, 0.3);
+        }
+
+        .date {
+            font-size: 1.8rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 5px;
+            font-weight: 300;
+        }
+
+        .weekday {
+            font-size: 1.4rem;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 500;
+        }
+
+        /* Side Panels */
+        .panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: fit-content;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            color: var(--light);
+            font-size: 1.3rem;
+        }
+
+        .panel-title h2 {
+            display: flex;
+            align-items: center;
+            font-size: 25px;
+            gap: 10px;
+        }
+
+        .panel-title i {
+            color: var(--primary);
+        }
+
+        .add-note-btn {
+            background: var(--glass);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: var(--light);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-note-btn:hover {
+            background: var(--primary);
+            transform: rotate(90deg);
+        }
+
+        /* Weather Panel */
+        .weather-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .location-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .location-btn {
+            background: var(--glass);
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            color: var(--light);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .location-btn:hover {
+            background: var(--primary);
+        }
+
+        .weather-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .weather-icon {
+            font-size: 3.5rem;
+            color: var(--accent);
+        }
+
+        .weather-details h3 {
+            font-size: 2.5rem;
+            font-weight: 300;
+        }
+
+        .weather-details p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+        }
+
+        .weather-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .weather-stat {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--glass);
+            padding: 12px;
+            border-radius: 15px;
+        }
+
+        .weather-stat i {
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        .weather-stat span {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .forecast {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .forecast-day {
+            text-align: center;
+            flex: 1;
+            background: var(--glass);
+            padding: 10px;
+            border-radius: 15px;
+        }
+
+        .forecast-day i {
+            font-size: 1.8rem;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+
+        .forecast-day p {
+            margin: 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .weather-loading {
+            text-align: center;
+            padding: 30px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .weather-error {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 101, 132, 0.1);
+            border-radius: 15px;
+            color: var(--secondary);
+            margin-top: 15px;
+        }
+
+        /* Quick Notes */
+        .notes-container {
+            margin-top: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .notes-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .notes-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .notes-container::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .note {
+            background: var(--glass);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .note:hover {
+            background: rgba(108, 99, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .note h4 {
+            color: var(--light);
+            font-size: 1.1rem;
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 10px;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .note:hover .note-actions {
+            opacity: 1;
+        }
+
+        .note-action-btn {
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            color: var(--light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .note-action-btn:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .note p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .note-time {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .note-category {
+            display: inline-block;
+            padding: 4px 10px;
+            background: rgba(108, 99, 255, 0.2);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--primary);
+            margin-top: 10px;
+        }
+
+        .empty-notes {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .empty-notes i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--glass);
+        }
+
+        /* Shortcuts Panel */
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .shortcut {
+            background: var(--glass);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            position: relative;
+        }
+
+        .shortcut:hover {
+            background: rgba(108, 99, 255, 0.2);
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .shortcut-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+        }
+
+        .shortcut-name {
+            font-size: 0.9rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .shortcut-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .shortcut:hover .shortcut-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        /* Recently Visited Section */
+        .recent-section {
+            grid-column: 1 / -1;
+            margin-top: 40px;
+        }
+
+        .recent-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .recent-controls-btn {
+            background: var(--glass);
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            color: var(--light);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .recent-controls-btn:hover {
+            background: var(--primary);
+        }
+
+        .recent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .recent-item {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            position: relative;
+        }
+
+        .recent-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .recent-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, var(--secondary), #FF8E9E);
+            color: white;
+        }
+
+        .recent-info {
+            flex: 1;
+        }
+
+        .recent-info h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .recent-info span {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .recent-item-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .recent-item:hover .recent-item-actions {
+            opacity: 1;
+        }
+
+        .recent-action-btn {
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .recent-action-btn:hover {
+            background: var(--primary);
+        }
+
+        .empty-recent {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.5);
+            grid-column: 1 / -1;
+        }
+
+        .empty-recent i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--glass);
+        }
+
+        /* Theme Selector */
+        .theme-selector {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+        }
+
+        .theme-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .theme-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .theme-option:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-option.active {
+            border-color: white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: var(--light);
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .category-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .category-tag {
+            padding: 8px 16px;
+            background: var(--glass);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .category-tag:hover {
+            background: rgba(108, 99, 255, 0.2);
+        }
+
+        .category-tag.selected {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--glass);
+            color: var(--light);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .clock-section {
+                grid-column: 1;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .search-container {
+                max-width: 100%;
+                margin: 0;
+            }
+            
+            .search-history-dropdown {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .time {
+                font-size: 3.5rem;
+            }
+            
+            .logo {
+                font-size: 1.8rem;
+            }
+            
+            .logo i {
+                font-size: 2rem;
+            }
+            
+            .logo-edit-btn {
+                position: relative;
+                top: auto;
+                right: auto;
+                transform: none;
+                opacity: 1;
+                margin-left: 10px;
+            }
+            
+            .logo-input {
+                font-size: 1.8rem;
+                width: 150px;
+            }
+            
+            .shortcuts-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .recent-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .note-actions {
+                opacity: 1;
+            }
+            
+            .recent-item-actions {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .time {
+                font-size: 2.5rem;
+            }
+            
+            .clock-card {
+                padding: 30px 20px;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .logo i {
+                font-size: 1.8rem;
+            }
+            
+            .logo-input {
+                font-size: 1.5rem;
+                width: 120px;
+            }
+            
+            .shortcuts-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .theme-selector {
+                bottom: 20px;
+                right: 20px;
+                padding: 15px;
+            }
+            
+            .modal-content {
+                padding: 25px;
+            }
+            
+            .profile-modal-content {
+                padding: 25px;
+            }
+            
+            .profile-preview {
+                width: 120px;
+                height: 120px;
+            }
+        }
+
+        /* Uranium 0.3 dashboard refresh */
+        .container { max-width: 1720px; padding: 22px clamp(18px,3vw,42px) 48px; gap: 22px; }
+        .header { padding: 18px 0 22px; margin-bottom: 0; gap: 22px; }
+        .logo { font-size: clamp(1.45rem,2vw,2rem); letter-spacing: .5px; }
+        .search-container { max-width: 760px; }
+        .search-bar { border-radius: 18px; background: rgba(12,18,34,.82); border-color: rgba(143,155,255,.2); box-shadow: 0 14px 45px rgba(0,0,0,.2); }
+        .search-input { font-size: 1rem; }
+        .uranium-overview { grid-column: 1 / -1; display:grid; grid-template-columns:minmax(260px,1fr) auto; gap:18px 28px; padding:25px 28px; border:1px solid rgba(147,158,255,.2); border-radius:24px; background:linear-gradient(115deg,rgba(28,37,68,.94),rgba(17,27,48,.88) 58%,rgba(31,54,75,.78)); box-shadow:0 18px 50px rgba(0,0,0,.2); position:relative; overflow:hidden; }
+        .uranium-overview:after { content:""; position:absolute; width:300px;height:300px;right:18%;top:-220px;border-radius:50%;background:rgba(91,116,255,.18);filter:blur(25px);pointer-events:none; }
+        .overview-copy,.overview-stats,.overview-browser-content { position:relative;z-index:1; }
+        .overview-eyebrow { color:var(--uranium-accent,#7bdce4); font-size:.68rem; letter-spacing:2px; font-weight:700; }
+        .overview-copy h1 { font-size:clamp(1.65rem,3vw,2.55rem); line-height:1.15; margin:9px 0 7px; font-weight:700; letter-spacing:-1.2px; }
+        .overview-copy h1 span { background:linear-gradient(90deg,#8c83ff,#54d9df);background-clip:text;-webkit-background-clip:text;color:transparent; }
+        .overview-copy p { color:rgba(224,232,255,.68);font-size:.82rem;max-width:540px;line-height:1.6; }
+        .overview-stats { display:flex;align-items:center;gap:22px; }
+        .overview-stat { min-width:72px;display:flex;flex-direction:column;gap:2px; }
+        .overview-stat span { font-size:1.55rem;font-weight:700;color:#f4f6ff; }
+        .overview-stat small { color:#91a0c2;font-size:.68rem; }
+        .overview-action { border:1px solid rgba(145,151,255,.38);border-radius:12px;padding:12px 15px;background:linear-gradient(120deg,#655cf0,#278fa8);color:white;font-weight:600;font-size:.75rem;cursor:pointer;box-shadow:0 8px 25px rgba(69,91,207,.22); }
+        .overview-browser-content { grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px; }
+        .overview-list-block { min-width:0;padding:13px 15px;border:1px solid rgba(162,177,220,.12);border-radius:15px;background:rgba(8,15,29,.3); }
+        .overview-list-heading { display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:10px; }
+        .overview-list-heading strong { font-size:.75rem;color:#e8edff; }
+        .overview-list-heading strong i { color:#8f88ff;margin-right:7px; }
+        .overview-list-heading span { color:#7181a4;font-size:.62rem; }
+        .overview-browser-list { display:flex;gap:7px;overflow:auto;padding-bottom:2px; }
+        .overview-site { flex:0 0 auto;max-width:190px;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(153,169,215,.14);border-radius:10px;background:rgba(255,255,255,.045);color:#dce5ff;cursor:pointer;text-align:left; }
+        .overview-site:hover { background:rgba(108,99,255,.18);border-color:rgba(137,130,255,.42);transform:translateY(-1px); }
+        .overview-site i { color:#75d8df;font-size:.8rem; }
+        .overview-site span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.68rem; }
+        .overview-empty { color:#7382a2;font-size:.68rem;padding:8px 2px; }
+        .panel { border-radius:22px; }
+        .clock-card { border-radius:28px; padding:38px 48px; border-color:rgba(148,158,255,.18); box-shadow:0 22px 65px rgba(0,0,0,.25); }
+        .left-panel,.right-panel,.recent-section { border-radius:22px; }
+        .shortcut { border-radius:16px; }
+        @media (max-width:1050px) { .uranium-overview { grid-template-columns:1fr; }.overview-stats { justify-content:flex-start; }.overview-browser-content { grid-template-columns:1fr; }.header { flex-wrap:wrap; }.search-container { order:3;flex-basis:100%;max-width:none; } }
+        @media (max-width:650px) { .uranium-overview { padding:19px; }.overview-stats { gap:15px;flex-wrap:wrap; }.overview-browser-content { gap:9px; }.overview-list-block { padding:11px; } }
+
+
+        /* Uranium Phase 4 — dashboard presets and customization studio */
+        .uranium-hubbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 20px;padding:12px 14px;border:1px solid rgba(145,160,210,.18);border-radius:16px;background:rgba(13,21,39,.78);backdrop-filter:blur(18px);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+        .hubbar-label{font-size:.68rem;font-weight:800;letter-spacing:1.2px;color:#94a5ca;margin-right:auto}.hub-actions{display:flex;gap:7px;flex-wrap:wrap}
+        .hub-action{display:flex;align-items:center;gap:7px;border:1px solid rgba(145,160,210,.2);border-radius:10px;padding:9px 12px;background:rgba(43,57,88,.8);color:#e8edff;font-size:.72rem;font-weight:650;cursor:pointer;transition:.2s}
+        .hub-action:hover{transform:translateY(-2px);border-color:#8d86ff;background:rgba(100,91,230,.28)}.hub-action.primary{background:linear-gradient(120deg,#6258e9,#277e9e);border-color:transparent}
+        .uranium-customize{position:fixed;inset:0;z-index:10000;background:rgba(3,7,18,.78);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:22px}.uranium-customize.open{display:flex}
+        .customize-dialog{width:min(980px,96vw);max-height:90vh;overflow:auto;border:1px solid rgba(150,164,220,.25);border-radius:22px;background:linear-gradient(145deg,#17213a,#0d1426);box-shadow:0 30px 90px #000a;padding:24px}
+        .customize-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px}.customize-head h2{margin:0 0 6px;font-size:1.35rem}.customize-head p{margin:0;color:#93a2c2;font-size:.78rem}.customize-close{border:1px solid #3a4767;border-radius:9px;background:#202d48;color:#fff;width:36px;height:36px;font-size:20px;cursor:pointer}
+        .preset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.preset-card{min-width:0;text-align:left;border:1px solid rgba(145,160,210,.2);border-radius:14px;padding:10px;background:#111b30;color:#eaf0ff;cursor:pointer;transition:.2s}.preset-card:hover,.preset-card.active{border-color:#8c82ff;box-shadow:0 0 0 2px rgba(140,130,255,.2);transform:translateY(-2px)}
+        .preset-preview{height:74px;border-radius:9px;margin-bottom:9px;padding:8px;display:grid;grid-template-columns:1.2fr .8fr;grid-template-rows:14px 1fr;gap:5px;background:linear-gradient(135deg,var(--preview-a,#27395e),var(--preview-b,#111b30));overflow:hidden}.preset-preview i{display:block;border-radius:4px;background:rgba(255,255,255,.23)}.preset-preview i:first-child{grid-column:1/-1}.preset-preview i:nth-child(2){grid-row:2}.preset-preview i:nth-child(3){grid-row:2}
+        .preset-card strong{display:block;font-size:.73rem}.preset-card small{display:block;color:#8d9cbc;font-size:.62rem;margin-top:3px;line-height:1.4}.customize-options{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px solid #2c3956}.customize-options label{font-size:.72rem;color:#b9c5df;display:flex;align-items:center;gap:8px}.customize-options select{border:1px solid #394765;border-radius:8px;padding:8px 10px;background:#101a2e;color:#eef2ff}.customize-save{margin-left:auto;border:0;border-radius:10px;padding:10px 17px;background:linear-gradient(120deg,#6c63f3,#258da5);color:#fff;font-weight:700;cursor:pointer}
+        body[data-layout="minimal"] .uranium-overview{padding:16px 20px;background:rgba(17,25,43,.7);box-shadow:none}body[data-layout="minimal"] .clock-card{padding:22px 30px;box-shadow:none}
+        body[data-layout="bento"] .uranium-overview{border-radius:15px;grid-template-columns:1fr auto}body[data-layout="bento"] .overview-list-block{border-radius:10px}
+        body[data-layout="focus"] .header{justify-content:center;text-align:center}body[data-layout="focus"] .logo{justify-content:center}body[data-layout="focus"] .clock-card{border-radius:18px;padding:52px 30px}
+        body[data-layout="productivity"] .uranium-overview{background:linear-gradient(120deg,rgba(18,55,54,.94),rgba(19,31,52,.95))}body[data-layout="productivity"] .panel{border-radius:14px}
+        body[data-layout="newsroom"] .container{max-width:1500px}body[data-layout="newsroom"] .uranium-overview{grid-template-columns:1fr}body[data-layout="newsroom"] .overview-browser-content{grid-template-columns:1fr 1fr}
+        body[data-layout="developer"] .uranium-overview{background:linear-gradient(120deg,#101f36,#142d3c)}body[data-layout="developer"] .overview-eyebrow{color:#69e4c1}body[data-layout="developer"] .overview-action{background:linear-gradient(120deg,#087f8c,#1b9b73)}
+        body[data-layout="glass"] .uranium-overview,body[data-layout="glass"] .uranium-hubbar{backdrop-filter:blur(24px);background:rgba(30,39,68,.46);border-color:rgba(255,255,255,.22)}body[data-layout="glass"] .overview-list-block{background:rgba(255,255,255,.07)}
+        body[data-layout="midnight"] .uranium-overview{background:linear-gradient(120deg,#111426,#171a31)}body[data-layout="midnight"] .clock-card{background:linear-gradient(145deg,#171b31,#101426)}
+        body[data-layout="ocean"] .uranium-overview{background:linear-gradient(120deg,#10334b,#10253b 60%,#123f4b)}body[data-layout="ocean"] .overview-eyebrow{color:#72e5ed}
+        body[data-layout="sunset"] .uranium-overview{background:linear-gradient(120deg,#48243f,#312344 55%,#26304b)}body[data-layout="sunset"] .overview-eyebrow{color:#ffb6a1}
+        body[data-layout="classic"] .uranium-overview{background:#1c2942;border-radius:12px;box-shadow:none}body[data-layout="classic"] .overview-action{background:#4b68a8}
+        body[data-layout="aurora"] .uranium-overview{background:linear-gradient(115deg,rgba(33,31,73,.95),rgba(12,49,65,.94),rgba(20,51,54,.92))}
+        body[data-density="compact"] .container{gap:14px;padding-top:14px}body[data-density="compact"] .uranium-overview{padding:16px 20px}body[data-density="compact"] .clock-card{padding:20px 28px}
+        @media(max-width:900px){.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.uranium-hubbar{align-items:flex-start}.hubbar-label{width:100%}}
+        @media(max-width:600px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.customize-dialog{padding:16px}.hub-actions{width:100%}.hub-action{flex:1;justify-content:center}}
+
+    .uranium-brand-image{width:42px;height:42px;object-fit:cover;border-radius:50%;box-shadow:0 0 20px rgba(0,245,212,.25);flex:0 0 auto}
+        </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="gradient-bg"></div>
+        <div class="floating-shapes" id="floatingShapes"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <!-- Logo with editable text -->
+            <div class="logo" id="logoContainer">
+                <img class="uranium-brand-image" src="assets/uranium-atom.webp" alt="Uranium atom logo">
+                <div class="logo-text" id="logoText">URANIUM</div>
+                <button class="logo-edit-btn" id="logoEditBtn" title="Edit Dashboard Name">
+                    <i class="fas fa-edit"></i>
+                </button>
+                
+                <!-- Logo edit input (hidden by default) -->
+                <div class="logo-input-container" id="logoInputContainer">
+                    <input type="text" class="logo-input" id="logoInput" placeholder="Enter name" maxlength="20">
+                    <div class="logo-input-actions">
+                        <button class="logo-input-btn save" id="logoSaveBtn" title="Save">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="logo-input-btn cancel" id="logoCancelBtn" title="Cancel">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Search Bar with History -->
+            <div class="search-container">
+                <div class="search-bar">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search the web or type a URL...">
+                    <button class="search-btn" id="searchBtn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                
+                <!-- Search History Dropdown -->
+                <div class="search-history-dropdown" id="searchHistoryDropdown">
+                    <div class="search-history-header">
+                        <div class="search-history-title">
+                            <i class="fas fa-history"></i>
+                            <span>Search History</span>
+                        </div>
+                        <button class="clear-history-btn" id="clearSearchHistory">
+                            Clear All
+                        </button>
+                    </div>
+                    
+                    <div class="search-history-list" id="searchHistoryList">
+                        <!-- Search history items will be dynamically added here -->
+                    </div>
+                    
+                    <!-- Search Suggestions -->
+                    <div class="search-suggestions" id="searchSuggestions">
+                        <div class="search-suggestion-title">
+                            Quick Searches
+                        </div>
+                        <div class="search-suggestion-item" data-query="weather">
+                            <div class="search-suggestion-icon">
+                                <i class="fas fa-cloud-sun"></i>
+                            </div>
+                            <div class="search-suggestion-text">
+                                weather
+                            </div>
+                        </div>
+                        <div class="search-suggestion-item" data-query="news">
+                            <div class="search-suggestion-icon">
+                                <i class="fas fa-newspaper"></i>
+                            </div>
+                            <div class="search-suggestion-text">
+                                latest news
+                            </div>
+                        </div>
+                        <div class="search-suggestion-item" data-query="youtube">
+                            <div class="search-suggestion-icon">
+                                <i class="fab fa-youtube"></i>
+                            </div>
+                            <div class="search-suggestion-text">
+                                youtube
+                            </div>
+                        </div>
+                        <div class="search-suggestion-item" data-query="maps">
+                            <div class="search-suggestion-icon">
+                                <i class="fas fa-map"></i>
+                            </div>
+                            <div class="search-suggestion-text">
+                                google maps
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User Controls -->
+            <div class="user-controls">
+                <button class="control-btn" id="settingsBtn" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button class="control-btn" id="fullscreenBtn" title="Fullscreen">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <button class="control-btn profile-btn" id="profileBtn" title="Profile Image">
+                    <img src="" alt="Profile" class="profile-image" id="profileImage">
+                    <div class="profile-placeholder">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </button>
+            </div>
+        </header>
+
+        <section class="uranium-hubbar" aria-label="Browser management shortcuts">
+            <span class="hubbar-label"><i class="fas fa-layer-group"></i> URANIUM WORKSPACE</span>
+            <div class="hub-actions">
+                <button class="hub-action" data-open-panel="bookmarks"><i class="fas fa-bookmark"></i> Bookmarks</button>
+                <button class="hub-action" data-open-panel="history"><i class="fas fa-clock-rotate-left"></i> History</button>
+                <button class="hub-action" data-open-panel="downloads"><i class="fas fa-download"></i> Downloads</button>
+                <button class="hub-action" data-open-panel="settings"><i class="fas fa-sliders"></i> Settings</button>
+                <button class="hub-action primary" id="openCustomize"><i class="fas fa-wand-magic-sparkles"></i> Customize Home</button>
+            </div>
+        </section>
+        <div class="uranium-customize" id="uraniumCustomize" role="dialog" aria-modal="true" aria-labelledby="customizeTitle">
+            <div class="customize-dialog">
+                <div class="customize-head"><div><h2 id="customizeTitle">Make your Uranium home yours</h2><p>Choose one of 12 dashboard styles, then adjust the density and accent colour.</p></div><button class="customize-close" id="closeCustomize" aria-label="Close">×</button></div>
+                <div class="preset-grid" id="presetGrid"></div>
+                <div class="customize-options">
+                    <label>Layout density <select id="homeDensity"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+                    <label>Accent colour <select id="homeAccent"><option value="violet">Aurora Violet</option><option value="cyan">Electric Cyan</option><option value="emerald">Emerald</option><option value="amber">Amber</option><option value="rose">Rose</option></select></label>
+                    <button class="customize-save" id="saveHomeCustomize">Save my dashboard</button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Uranium Browser overview -->
+        <section class="uranium-overview" id="uraniumOverview">
+            <div class="overview-copy">
+                <span class="overview-eyebrow"><i class="fas fa-sparkles"></i> YOUR PERSONAL BROWSING SPACE</span>
+                <h1>Make the web <span>yours.</span></h1>
+                <p>A focused space for your favorite sites, recent activity and everyday discoveries.</p>
+            </div>
+            <div class="overview-stats">
+                <div class="overview-stat"><span id="uraniumBookmarkCount">0</span><small>Saved sites</small></div>
+                <div class="overview-stat"><span id="uraniumHistoryCount">0</span><small>Recent visits</small></div>
+                <button class="overview-action" id="uraniumContinueBtn"><i class="fas fa-arrow-up-right-from-square"></i> Continue browsing</button>
+            </div>
+            <div class="overview-browser-content">
+                <div class="overview-list-block"><div class="overview-list-heading"><strong><i class="fas fa-bookmark"></i> Saved in Uranium</strong><span>Quick launch</span></div><div class="overview-browser-list" id="uraniumSavedSites"><span class="overview-empty">Your bookmarks will appear here.</span></div></div>
+                <div class="overview-list-block"><div class="overview-list-heading"><strong><i class="fas fa-clock-rotate-left"></i> Pick up where you left off</strong><span>Latest activity</span></div><div class="overview-browser-list" id="uraniumRecentSites"><span class="overview-empty">Your browsing activity will appear here.</span></div></div>
+            </div>
+        </section>
+
+        <!-- Left Panel - Weather & Notes -->
+        <aside class="panel left-panel">
+            <div class="weather-header">
+                <div class="panel-title">
+                    <i class="fas fa-cloud-sun"></i>
+                    <h2>Weather</h2>
+                </div>
+                <div class="location-controls">
+                    <button class="location-btn" id="refreshWeather" title="Refresh Weather">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="location-btn" id="locationBtn" title="Use My Location">
+                        <i class="fas fa-location-crosshairs"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="weather-content" id="weatherContent">
+                <!-- Weather will be dynamically loaded here -->
+                <div class="weather-loading">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                    <p>Detecting your location...</p>
+                </div>
+            </div>
+            
+            <!-- Notes Section -->
+            <div class="panel-title" style="margin-top: 40px;">
+                <h2><i class="fas fa-sticky-note"></i> Quick Notes</h2>
+                <button class="add-note-btn" id="addNoteBtn" title="Add New Note">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            
+            <div class="notes-container">
+                <div class="notes-list" id="notesList">
+                    <!-- Notes will be dynamically added here -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Clock Section -->
+        <main class="clock-section">
+            <div class="clock-card">
+                <div class="time" id="time">00:00:00</div>
+                <div class="date" id="date">January 1, 2023</div>
+                <div class="weekday" id="weekday">Monday</div>
+            </div>
+        </main>
+
+        <!-- Right Panel - Shortcuts -->
+        <aside class="panel right-panel">
+            <div class="panel-title">
+                <i class="fas fa-rocket"></i>
+                <h2>Quick Access</h2>
+            </div>
+            
+            <div class="shortcuts-grid" id="shortcutsGrid">
+                <!-- Shortcuts will be dynamically added here -->
+            </div>
+            
+            <button class="btn btn-primary" id="addShortcutBtn" style="width: 100%;">
+                <i class="fas fa-plus-circle"></i> Add Shortcut
+            </button>
+        </aside>
+
+        <!-- Recently Visited Section -->
+        <section class="recent-section">
+            <div class="panel-title">
+                <h2><i class="fas fa-history"></i> Recently Visited</h2>
+                <div class="recent-controls">
+                    <button class="recent-controls-btn" id="refreshRecent" title="Refresh Recent">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="recent-controls-btn" id="clearRecent" title="Clear All">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <button class="recent-controls-btn" id="addManualRecent" title="Add Manually">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="recent-grid" id="recentGrid">
+                <!-- Recently visited sites will be dynamically added here -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Theme Selector -->
+    <div class="theme-selector">
+        <div class="panel-title">
+            <i class="fas fa-palette"></i>
+            <h3>Theme</h3>
+        </div>
+        <div class="theme-options">
+            <div class="theme-option active" style="background: linear-gradient(45deg, #121826, #6C63FF);" data-theme="default"></div>
+            <div class="theme-option" style="background: linear-gradient(45deg, #1A1A2E, #16213E);" data-theme="dark-blue"></div>
+            <div class="theme-option" style="background: linear-gradient(45deg, #2D2424, #B85C38);" data-theme="amber"></div>
+            <div class="theme-option" style="background: linear-gradient(45deg, #1B4332, #40916C);" data-theme="green"></div>
+        </div>
+    </div>
+
+    <!-- Profile Image Upload Modal -->
+    <div class="modal profile-modal" id="profileModal">
+        <div class="profile-modal-content">
+            <button class="close-modal" id="closeProfileModal">&times;</button>
+            <h2 style="margin-bottom: 30px;">Profile Image</h2>
+            
+            <div class="profile-preview" id="profilePreview">
+                <img src="" alt="Profile Preview" class="profile-preview-image" id="profilePreviewImage">
+                <div class="profile-preview-placeholder">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            
+            <label class="profile-upload-btn">
+                <i class="fas fa-upload"></i> Choose Image
+                <input type="file" class="profile-upload-input" id="profileUploadInput" accept="image/*">
+            </label>
+            
+            <p style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; margin-bottom: 20px;">
+                Select a profile image (JPG, PNG, GIF)
+            </p>
+            
+            <div class="profile-actions">
+                <button class="btn btn-secondary" id="removeProfileBtn">
+                    <i class="fas fa-trash"></i> Remove
+                </button>
+                <button class="btn btn-primary" id="saveProfileBtn">
+                    <i class="fas fa-save"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div class="modal" id="noteModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeNoteModal">&times;</button>
+            <h2 style="margin-bottom: 30px;">Add New Note</h2>
+            <form id="noteForm">
+                <div class="form-group">
+                    <label for="noteTitle">Note Title</label>
+                    <input type="text" id="noteTitle" placeholder="Enter note title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="noteContent">Note Content</label>
+                    <textarea id="noteContent" placeholder="Enter your note here..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Category</label>
+                    <div class="category-tags" id="categoryTags">
+                        <div class="category-tag selected" data-category="personal">Personal</div>
+                        <div class="category-tag" data-category="work">Work</div>
+                        <div class="category-tag" data-category="ideas">Ideas</div>
+                        <div class="category-tag" data-category="shopping">Shopping</div>
+                        <div class="category-tag" data-category="reminders">Reminders</div>
+                    </div>
+                    <input type="hidden" id="noteCategory" value="personal">
+                </div>
+                
+                <div class="form-group">
+                    <label for="noteColor">Color Theme</label>
+                    <select id="noteColor">
+                        <option value="#6C63FF">Purple</option>
+                        <option value="#FF6584">Pink</option>
+                        <option value="#36D1DC">Cyan</option>
+                        <option value="#FF9F1C">Orange</option>
+                        <option value="#2EC4B6">Teal</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" style="display: flex; gap: 15px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;" id="noteSubmitBtn">Save Note</button>
+                    <button type="button" class="btn btn-secondary" id="cancelNoteBtn" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Shortcut Modal -->
+    <div class="modal" id="shortcutModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeShortcutModal">&times;</button>
+            <h2 style="margin-bottom: 30px;">Customize Shortcut</h2>
+            <form id="shortcutForm">
+                <div class="form-group">
+                    <label for="shortcutName">Website Name</label>
+                    <input type="text" id="shortcutName" placeholder="e.g., YouTube" required>
+                </div>
+                <div class="form-group">
+                    <label for="shortcutUrl">Website URL</label>
+                    <input type="url" id="shortcutUrl" placeholder="https://www.youtube.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="shortcutIcon">Icon</label>
+                    <select id="shortcutIcon">
+                        <option value="fab fa-youtube">YouTube</option>
+                        <option value="fab fa-github">GitHub</option>
+                        <option value="fab fa-twitter">Twitter</option>
+                        <option value="fab fa-reddit">Reddit</option>
+                        <option value="fas fa-envelope">Gmail</option>
+                        <option value="fas fa-music">Spotify</option>
+                        <option value="fas fa-video">Netflix</option>
+                        <option value="fas fa-shopping-cart">Amazon</option>
+                        <option value="fas fa-newspaper">News</option>
+                        <option value="fas fa-cloud">Drive</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="shortcutColor">Color Theme</label>
+                    <select id="shortcutColor">
+                        <option value="#6C63FF">Purple</option>
+                        <option value="#FF6584">Pink</option>
+                        <option value="#36D1DC">Cyan</option>
+                        <option value="#FF9F1C">Orange</option>
+                        <option value="#2EC4B6">Teal</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display: flex; gap: 15px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Shortcut</button>
+                    <button type="button" class="btn btn-secondary" id="cancelShortcutBtn" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Recent Site Modal -->
+    <div class="modal" id="recentSiteModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeRecentModal">&times;</button>
+            <h2 style="margin-bottom: 30px;">Add Recent Site</h2>
+            <form id="recentSiteForm">
+                <div class="form-group">
+                    <label for="recentSiteName">Website Name</label>
+                    <input type="text" id="recentSiteName" placeholder="e.g., Google" required>
+                </div>
+                <div class="form-group">
+                    <label for="recentSiteUrl">Website URL</label>
+                    <input type="url" id="recentSiteUrl" placeholder="https://www.google.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="recentSiteIcon">Icon</label>
+                    <select id="recentSiteIcon">
+                        <option value="fas fa-search">Search</option>
+                        <option value="fab fa-google">Google</option>
+                        <option value="fab fa-youtube">YouTube</option>
+                        <option value="fab fa-facebook">Facebook</option>
+                        <option value="fab fa-twitter">Twitter</option>
+                        <option value="fab fa-instagram">Instagram</option>
+                        <option value="fab fa-github">GitHub</option>
+                        <option value="fas fa-envelope">Email</option>
+                        <option value="fas fa-shopping-cart">Shopping</option>
+                        <option value="fas fa-video">Video</option>
+                        <option value="fas fa-music">Music</option>
+                        <option value="fas fa-newspaper">News</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display: flex; gap: 15px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Add Site</button>
+                    <button type="button" class="btn btn-secondary" id="cancelRecentBtn" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeSettings">&times;</button>
+            <h2 style="margin-bottom: 30px;">Dashboard Settings</h2>
+            <div class="form-group">
+                <label>Clock Format</label>
+                <select id="clockFormat">
+                    <option value="24h">24-Hour Format</option>
+                    <option value="12h">12-Hour Format</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Background Animation</label>
+                <select id="animationSpeed">
+                    <option value="slow">Slow</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="fast">Fast</option>
+                    <option value="none">None</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="showWeather" checked>
+                    Show Weather Widget
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="showNotes" checked>
+                    Show Quick Notes
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="autoTrackRecent" checked>
+                    Auto-track Dashboard Visits
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="saveSearchHistory" checked>
+                    Save Search History
+                </label>
+            </div>
+            <div class="form-group">
+                <label>Max Recent Sites to Show</label>
+                <select id="maxRecentSites">
+                    <option value="6">6 Sites</option>
+                    <option value="8">8 Sites</option>
+                    <option value="10">10 Sites</option>
+                    <option value="12">12 Sites</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Max Search History Items</label>
+                <select id="maxSearchHistory">
+                    <option value="10">10 Items</option>
+                    <option value="20" selected>20 Items</option>
+                    <option value="30">30 Items</option>
+                    <option value="50">50 Items</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <button class="btn btn-primary" id="resetBtn">Reset to Default</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const timeElement = document.getElementById('time');
+        const dateElement = document.getElementById('date');
+        const weekdayElement = document.getElementById('weekday');
+        const shortcutsGrid = document.getElementById('shortcutsGrid');
+        const recentGrid = document.getElementById('recentGrid');
+        const notesList = document.getElementById('notesList');
+        const weatherContent = document.getElementById('weatherContent');
+        const floatingShapes = document.getElementById('floatingShapes');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchHistoryDropdown = document.getElementById('searchHistoryDropdown');
+        const searchHistoryList = document.getElementById('searchHistoryList');
+        const clearSearchHistoryBtn = document.getElementById('clearSearchHistory');
+        const searchSuggestions = document.getElementById('searchSuggestions');
+        const noteModal = document.getElementById('noteModal');
+        const shortcutModal = document.getElementById('shortcutModal');
+        const recentSiteModal = document.getElementById('recentSiteModal');
+        const settingsModal = document.getElementById('settingsModal');
+        const profileModal = document.getElementById('profileModal');
+        const addNoteBtn = document.getElementById('addNoteBtn');
+        const addShortcutBtn = document.getElementById('addShortcutBtn');
+        const noteForm = document.getElementById('noteForm');
+        const shortcutForm = document.getElementById('shortcutForm');
+        const recentSiteForm = document.getElementById('recentSiteForm');
+        const categoryTags = document.querySelectorAll('.category-tag');
+        const themeOptions = document.querySelectorAll('.theme-option');
+        const refreshWeatherBtn = document.getElementById('refreshWeather');
+        const locationBtn = document.getElementById('locationBtn');
+        const refreshRecentBtn = document.getElementById('refreshRecent');
+        const clearRecentBtn = document.getElementById('clearRecent');
+        const addManualRecentBtn = document.getElementById('addManualRecent');
+        
+        // Logo Elements
+        const logoContainer = document.getElementById('logoContainer');
+        const logoText = document.getElementById('logoText');
+        const logoEditBtn = document.getElementById('logoEditBtn');
+        const logoInputContainer = document.getElementById('logoInputContainer');
+        const logoInput = document.getElementById('logoInput');
+        const logoSaveBtn = document.getElementById('logoSaveBtn');
+        const logoCancelBtn = document.getElementById('logoCancelBtn');
+        
+        // Profile Image Elements
+        const profileBtn = document.getElementById('profileBtn');
+        const profileImage = document.getElementById('profileImage');
+        const closeProfileModal = document.getElementById('closeProfileModal');
+        const profileUploadInput = document.getElementById('profileUploadInput');
+        const profilePreview = document.getElementById('profilePreview');
+        const profilePreviewImage = document.getElementById('profilePreviewImage');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const removeProfileBtn = document.getElementById('removeProfileBtn');
+
+        // Weather API Configuration
+        const WEATHER_API_KEY = 'YOUR_API_KEY_HERE';
+        const WEATHER_API_URL = 'https://api.openweathermap.org/data/2.5/weather';
+        const FORECAST_API_URL = 'https://api.openweathermap.org/data/2.5/forecast';
+        const FALLBACK_WEATHER_API = 'https://api.open-meteo.com/v1/forecast';
+
+        // Initialize with default shortcuts
+        const defaultShortcuts = [
+            { name: 'YouTube', url: 'https://www.youtube.com', icon: 'fab fa-youtube', color: '#FF6584' },
+            { name: 'GitHub', url: 'https://github.com', icon: 'fab fa-github', color: '#6C63FF' },
+            { name: 'Twitter', url: 'https://twitter.com', icon: 'fab fa-twitter', color: '#36D1DC' },
+            { name: 'Reddit', url: 'https://www.reddit.com', icon: 'fab fa-reddit', color: '#FF9F1C' },
+            { name: 'Gmail', url: 'https://mail.google.com', icon: 'fas fa-envelope', color: '#FF6584' },
+            { name: 'Spotify', url: 'https://open.spotify.com', icon: 'fas fa-music', color: '#2EC4B6' }
+        ];
+
+        // Default notes
+        const defaultNotes = [
+            {
+                id: 1,
+                title: 'Meeting at 3 PM',
+                content: 'Team sync for Q4 planning. Prepare presentation slides.',
+                category: 'work',
+                color: '#6C63FF',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            },
+            {
+                id: 2,
+                title: 'Grocery List',
+                content: 'Milk, Eggs, Bread, Coffee, Fruits, Vegetables',
+                category: 'shopping',
+                color: '#36D1DC',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            }
+        ];
+
+        // Default recently visited sites
+        const defaultRecentSites = [
+            { 
+                id: 1,
+                name: 'Google', 
+                url: 'https://www.google.com', 
+                time: '2 hours ago', 
+                icon: 'fas fa-search',
+                visitedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+                visitedCount: 1
+            },
+            { 
+                id: 2,
+                name: 'YouTube', 
+                url: 'https://www.youtube.com', 
+                time: 'Yesterday', 
+                icon: 'fab fa-youtube',
+                visitedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+                visitedCount: 1
+            }
+        ];
+
+        // Default search history
+        const defaultSearchHistory = [
+            {
+                id: 1,
+                query: 'weather forecast',
+                timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+                type: 'search'
+            },
+            {
+                id: 2,
+                query: 'github repositories',
+                timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+                type: 'search'
+            },
+            {
+                id: 3,
+                query: 'latest news',
+                timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+                type: 'search'
+            },
+            {
+                id: 4,
+                query: 'youtube music',
+                timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
+                type: 'search'
+            }
+        ];
+
+        // Load data from localStorage or use defaults
+        let shortcuts = JSON.parse(localStorage.getItem('nexusShortcuts')) || defaultShortcuts;
+        let notes = JSON.parse(localStorage.getItem('nexusNotes')) || defaultNotes;
+        let recentSites = JSON.parse(localStorage.getItem('nexusRecentSites')) || defaultRecentSites;
+        let searchHistory = JSON.parse(localStorage.getItem('nexusSearchHistory')) || defaultSearchHistory;
+        let currentNoteId = null;
+        let currentShortcutIndex = -1;
+        let noteIdCounter = notes.length > 0 ? Math.max(...notes.map(n => n.id)) : 0;
+        let recentIdCounter = recentSites.length > 0 ? Math.max(...recentSites.map(r => r.id)) : 0;
+        let searchHistoryIdCounter = searchHistory.length > 0 ? Math.max(...searchHistory.map(s => s.id)) : 0;
+        let userLocation = JSON.parse(localStorage.getItem('nexusLocation')) || null;
+        let profileImageData = localStorage.getItem('nexusProfileImage') || null;
+        let selectedProfileImage = null;
+        let dashboardName = localStorage.getItem('nexusDashboardName') || 'URANIUM';
+
+        // Weather icon mapping
+        const weatherIcons = {
+            '01d': 'fas fa-sun',
+            '01n': 'fas fa-moon',
+            '02d': 'fas fa-cloud-sun',
+            '02n': 'fas fa-cloud-moon',
+            '03d': 'fas fa-cloud',
+            '03n': 'fas fa-cloud',
+            '04d': 'fas fa-cloud',
+            '04n': 'fas fa-cloud',
+            '09d': 'fas fa-cloud-rain',
+            '09n': 'fas fa-cloud-rain',
+            '10d': 'fas fa-cloud-sun-rain',
+            '10n': 'fas fa-cloud-moon-rain',
+            '11d': 'fas fa-bolt',
+            '11n': 'fas fa-bolt',
+            '13d': 'fas fa-snowflake',
+            '13n': 'fas fa-snowflake',
+            '50d': 'fas fa-smog',
+            '50n': 'fas fa-smog'
+        };
+
+        // Initialize the page
+        function init() {
+            updateClock();
+            setInterval(updateClock, 1000);
+            createFloatingShapes();
+            renderShortcuts();
+            renderNotes();
+            renderRecentSites();
+            renderSearchHistory();
+            setupEventListeners();
+            loadSettings();
+            
+            // Load weather data
+            loadWeatherData();
+            
+            // Load profile image
+            loadProfileImage();
+            
+            // Load dashboard name
+            loadDashboardName();
+            
+            // Auto-refresh weather every 30 minutes
+            setInterval(loadWeatherData, 30 * 60 * 1000);
+            
+            // Update recent sites timestamps every minute
+            setInterval(updateRecentTimestamps, 60 * 1000);
+            
+            // Update search history timestamps every minute
+            setInterval(updateSearchHistoryTimestamps, 60 * 1000);
+        }
+
+        // Load dashboard name
+        function loadDashboardName() {
+            logoText.textContent = dashboardName;
+            document.title = `${dashboardName} Dashboard - New Tab`;
+        }
+
+        // Save dashboard name
+        function saveDashboardName(name) {
+            dashboardName = name.trim() || 'URANIUM';
+            localStorage.setItem('nexusDashboardName', dashboardName);
+            loadDashboardName();
+        }
+
+        // Show logo edit mode
+        function showLogoEditMode() {
+            logoText.style.display = 'none';
+            logoEditBtn.style.display = 'none';
+            logoInputContainer.style.display = 'flex';
+            logoInput.value = dashboardName;
+            logoInput.focus();
+            logoInput.select();
+        }
+
+        // Hide logo edit mode
+        function hideLogoEditMode() {
+            logoText.style.display = 'block';
+            logoEditBtn.style.display = 'flex';
+            logoInputContainer.style.display = 'none';
+        }
+
+        // Save logo text
+        function saveLogoText() {
+            const newName = logoInput.value.trim();
+            if (newName) {
+                saveDashboardName(newName);
+            }
+            hideLogoEditMode();
+        }
+
+        // Cancel logo edit
+        function cancelLogoEdit() {
+            hideLogoEditMode();
+        }
+
+        // Update the digital clock
+        function updateClock() {
+            const now = new Date();
+            const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+            const is24Hour = settings.clockFormat !== '12h';
+            
+            let hours = now.getHours();
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            let ampm = '';
+            
+            if (!is24Hour) {
+                ampm = hours >= 12 ? ' PM' : ' AM';
+                hours = hours % 12 || 12;
+            }
+            
+            const formattedHours = is24Hour ? hours.toString().padStart(2, '0') : hours;
+            timeElement.textContent = `${formattedHours}:${minutes}:${seconds}${ampm}`;
+            
+            // Format date
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            dateElement.textContent = now.toLocaleDateString('en-US', options);
+            
+            // Format weekday
+            const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            weekdayElement.textContent = weekdays[now.getDay()];
+        }
+
+        // Load profile image from localStorage
+        function loadProfileImage() {
+            if (profileImageData) {
+                profileImage.src = profileImageData;
+                profileBtn.classList.add('has-image');
+            }
+        }
+
+        // Save profile image to localStorage
+        function saveProfileImage(imageData) {
+            profileImageData = imageData;
+            localStorage.setItem('nexusProfileImage', imageData);
+            profileImage.src = imageData;
+            profileBtn.classList.add('has-image');
+        }
+
+        // Remove profile image
+        function removeProfileImage() {
+            profileImageData = null;
+            localStorage.removeItem('nexusProfileImage');
+            profileImage.src = '';
+            profileBtn.classList.remove('has-image');
+            profilePreviewImage.src = '';
+            profilePreviewImage.style.display = 'none';
+        }
+
+        // Create floating background shapes
+        function createFloatingShapes() {
+            const shapeCount = 8;
+            
+            for (let i = 0; i < shapeCount; i++) {
+                const shape = document.createElement('div');
+                shape.classList.add('shape');
+                
+                const size = Math.random() * 300 + 100;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 10;
+                const duration = Math.random() * 25 + 15;
+                const opacity = Math.random() * 0.1 + 0.02;
+                
+                shape.style.width = `${size}px`;
+                shape.style.height = `${size}px`;
+                shape.style.left = `${posX}%`;
+                shape.style.top = `${posY}%`;
+                shape.style.animationDelay = `${delay}s`;
+                shape.style.animationDuration = `${duration}s`;
+                shape.style.opacity = opacity;
+                shape.style.background = `radial-gradient(circle, rgba(108, 99, 255, ${opacity * 2}) 0%, transparent 70%)`;
+                
+                floatingShapes.appendChild(shape);
+            }
+        }
+
+        // Load weather data
+        async function loadWeatherData() {
+            try {
+                weatherContent.innerHTML = `
+                    <div class="weather-loading">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                        <p>Loading weather data...</p>
+                    </div>
+                `;
+                
+                let location = userLocation;
+                
+                if (!location) {
+                    location = await getUserLocation();
+                    if (location) {
+                        userLocation = location;
+                        localStorage.setItem('nexusLocation', JSON.stringify(location));
+                    } else {
+                        location = { city: 'New York', lat: 40.7128, lon: -74.0060 };
+                    }
+                }
+                
+                try {
+                    await fetchWeatherFromOpenWeather(location);
+                } catch (error) {
+                    console.log('OpenWeatherMap failed, trying fallback API...');
+                    await fetchWeatherFromFallback(location);
+                }
+                
+            } catch (error) {
+                console.error('Error loading weather:', error);
+                showWeatherError('Unable to load weather data. Please try again.');
+            }
+        }
+
+        // Get user's location
+        function getUserLocation() {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    reject(new Error('Geolocation not supported'));
+                    return;
+                }
+                
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        try {
+                            const { latitude, longitude } = position.coords;
+                            const city = await reverseGeocode(latitude, longitude);
+                            resolve({ city, lat: latitude, lon: longitude });
+                        } catch (error) {
+                            resolve({ city: 'Your Location', lat: latitude, lon: longitude });
+                        }
+                    },
+                    (error) => {
+                        console.log('Location permission denied, using IP-based location');
+                        getLocationByIP().then(resolve).catch(reject);
+                    },
+                    { timeout: 10000, enableHighAccuracy: true }
+                );
+            });
+        }
+
+        // Get location by IP
+        async function getLocationByIP() {
+            try {
+                const response = await fetch('https://ipapi.co/json/');
+                const data = await response.json();
+                return {
+                    city: data.city,
+                    lat: data.latitude,
+                    lon: data.longitude
+                };
+            } catch (error) {
+                return { city: 'New York', lat: 40.7128, lon: -74.0060 };
+            }
+        }
+
+        // Reverse geocode coordinates to city name
+        async function reverseGeocode(lat, lon) {
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+                const data = await response.json();
+                return data.address.city || data.address.town || data.address.village || 'Your Location';
+            } catch (error) {
+                return 'Your Location';
+            }
+        }
+
+        // Fetch weather from OpenWeatherMap
+        async function fetchWeatherFromOpenWeather(location) {
+            const apiKey = WEATHER_API_KEY === 'YOUR_API_KEY_HERE' ? 'b6907d289e10d714a6e88b30761fae22' : WEATHER_API_KEY;
+            
+            const weatherResponse = await fetch(`${WEATHER_API_URL}?lat=${location.lat}&lon=${location.lon}&appid=${apiKey}&units=metric`);
+            const weatherData = await weatherResponse.json();
+            
+            const forecastResponse = await fetch(`${FORECAST_API_URL}?lat=${location.lat}&lon=${location.lon}&appid=${apiKey}&units=metric&cnt=5`);
+            const forecastData = await forecastResponse.json();
+            
+            renderWeather(weatherData, forecastData, location.city);
+        }
+
+        // Fetch weather from fallback API
+        async function fetchWeatherFromFallback(location) {
+            try {
+                const response = await fetch(`${FALLBACK_WEATHER_API}?latitude=${location.lat}&longitude=${location.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`);
+                const data = await response.json();
+                
+                const weatherCodeIcons = {
+                    0: 'fas fa-sun',
+                    1: 'fas fa-cloud-sun',
+                    2: 'fas fa-cloud',
+                    3: 'fas fa-cloud',
+                    45: 'fas fa-smog',
+                    48: 'fas fa-smog',
+                    51: 'fas fa-cloud-rain',
+                    53: 'fas fa-cloud-rain',
+                    55: 'fas fa-cloud-rain',
+                    61: 'fas fa-cloud-rain',
+                    63: 'fas fa-cloud-rain',
+                    65: 'fas fa-cloud-rain',
+                    71: 'fas fa-snowflake',
+                    73: 'fas fa-snowflake',
+                    75: 'fas fa-snowflake',
+                    80: 'fas fa-cloud-showers-heavy',
+                    81: 'fas fa-cloud-showers-heavy',
+                    82: 'fas fa-cloud-showers-heavy',
+                    95: 'fas fa-bolt',
+                    96: 'fas fa-bolt',
+                    99: 'fas fa-bolt'
+                };
+                
+                const currentIcon = weatherCodeIcons[data.current.weather_code] || 'fas fa-cloud';
+                
+                const weatherData = {
+                    main: {
+                        temp: data.current.temperature_2m,
+                        humidity: data.current.relative_humidity_2m
+                    },
+                    wind: {
+                        speed: data.current.wind_speed_10m
+                    },
+                    weather: [{
+                        description: 'Weather data',
+                        icon: '01d'
+                    }]
+                };
+                
+                const forecastData = {
+                    list: data.daily.time.slice(0, 4).map((time, index) => ({
+                        dt_txt: time,
+                        main: {
+                            temp_max: data.daily.temperature_2m_max[index],
+                            temp_min: data.daily.temperature_2m_min[index]
+                        },
+                        weather: [{
+                            icon: '01d'
+                        }]
+                    }))
+                };
+                
+                renderWeather(weatherData, forecastData, location.city, currentIcon);
+                
+            } catch (error) {
+                throw new Error('Fallback API failed');
+            }
+        }
+
+        // Render weather data
+        function renderWeather(weatherData, forecastData, city, customIcon = null) {
+            const temp = Math.round(weatherData.main.temp);
+            const humidity = weatherData.main.humidity;
+            const windSpeed = Math.round(weatherData.wind.speed * 3.6);
+            const description = weatherData.weather[0].description;
+            
+            let weatherIcon = customIcon;
+            if (!customIcon) {
+                const iconCode = weatherData.weather[0].icon;
+                weatherIcon = weatherIcons[iconCode] || 'fas fa-cloud';
+            }
+            
+            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const today = new Date();
+            
+            let forecastHTML = '';
+            if (forecastData && forecastData.list) {
+                forecastHTML = forecastData.list.slice(0, 4).map((day, index) => {
+                    const forecastDate = new Date(today);
+                    forecastDate.setDate(today.getDate() + index + 1);
+                    const dayName = dayNames[forecastDate.getDay()];
+                    
+                    let forecastTemp = day.main.temp;
+                    if (typeof forecastTemp === 'object') {
+                        forecastTemp = Math.round((day.main.temp_max + day.main.temp_min) / 2);
+                    }
+                    
+                    return `
+                        <div class="forecast-day">
+                            <i class="fas fa-cloud-sun"></i>
+                            <p>${dayName}</p>
+                            <p>${Math.round(forecastTemp)}°</p>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                forecastHTML = `
+                    <div class="forecast-day">
+                        <i class="fas fa-cloud-sun"></i>
+                        <p>${dayNames[(today.getDay() + 1) % 7]}</p>
+                        <p>${temp + 2}°</p>
+                    </div>
+                    <div class="forecast-day">
+                        <i class="fas fa-cloud"></i>
+                        <p>${dayNames[(today.getDay() + 2) % 7]}</p>
+                        <p>${temp}°</p>
+                    </div>
+                    <div class="forecast-day">
+                        <i class="fas fa-cloud-rain"></i>
+                        <p>${dayNames[(today.getDay() + 3) % 7]}</p>
+                        <p>${temp - 2}°</p>
+                    </div>
+                    <div class="forecast-day">
+                        <i class="fas fa-sun"></i>
+                        <p>${dayNames[(today.getDay() + 4) % 7]}</p>
+                        <p>${temp + 1}°</p>
+                    </div>
+                `;
+            }
+            
+            weatherContent.innerHTML = `
+                <div class="weather-info">
+                    <div class="weather-icon">
+                        <i class="${weatherIcon}"></i>
+                    </div>
+                    <div class="weather-details">
+                        <h3>${temp}°C</h3>
+                        <p>${description} • ${city}</p>
+                    </div>
+                </div>
+                
+                <div class="weather-stats">
+                    <div class="weather-stat">
+                        <i class="fas fa-wind"></i>
+                        <span>${windSpeed} km/h</span>
+                    </div>
+                    <div class="weather-stat">
+                        <i class="fas fa-tint"></i>
+                        <span>${humidity}% Humidity</span>
+                    </div>
+                    <div class="weather-stat">
+                        <i class="fas fa-thermometer-half"></i>
+                        <span>Feels like ${temp}°</span>
+                    </div>
+                    <div class="weather-stat">
+                        <i class="fas fa-compress-alt"></i>
+                        <span>${weatherData.main.pressure || 1013} hPa</span>
+                    </div>
+                </div>
+                
+                <div class="forecast">
+                    ${forecastHTML}
+                </div>
+            `;
+        }
+
+        // Show weather error
+        function showWeatherError(message) {
+            weatherContent.innerHTML = `
+                <div class="weather-error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>${message}</p>
+                    <button class="btn btn-secondary" onclick="loadWeatherData()" style="margin-top: 10px; padding: 8px 16px; font-size: 0.9rem;">
+                        Try Again
+                    </button>
+                </div>
+            `;
+        }
+
+        // Render shortcuts to the page
+        function renderShortcuts() {
+            shortcutsGrid.innerHTML = '';
+            
+            shortcuts.forEach((shortcut, index) => {
+                const shortcutElement = createShortcutElement(shortcut, index);
+                shortcutsGrid.appendChild(shortcutElement);
+            });
+        }
+
+        // Create shortcut element
+        function createShortcutElement(shortcut, index) {
+            const shortcutElement = document.createElement('div');
+            shortcutElement.className = 'shortcut';
+            shortcutElement.dataset.index = index;
+            
+            shortcutElement.innerHTML = `
+                <div class="shortcut-actions">
+                    <button class="action-btn edit-btn" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn delete-btn" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <div class="shortcut-icon" style="background: linear-gradient(45deg, ${shortcut.color}, ${adjustColor(shortcut.color, 30)})">
+                    <i class="${shortcut.icon}"></i>
+                </div>
+                <div class="shortcut-name">${shortcut.name}</div>
+            `;
+            
+            // Click event - opens site and tracks visit
+            shortcutElement.addEventListener('click', (e) => {
+                if (!e.target.closest('.shortcut-actions')) {
+                    window.open(shortcut.url, '_blank');
+                    trackSiteVisit(shortcut.name, shortcut.url, shortcut.icon);
+                }
+            });
+            
+            const editBtn = shortcutElement.querySelector('.edit-btn');
+            const deleteBtn = shortcutElement.querySelector('.delete-btn');
+            
+            editBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openShortcutModal(index);
+            });
+            
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteShortcut(index);
+            });
+            
+            return shortcutElement;
+        }
+
+        // Track site visit
+        function trackSiteVisit(name, url, icon) {
+            const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+            if (settings.autoTrackRecent === false) return;
+            
+            const now = new Date().toISOString();
+            
+            // Check if site already exists in recent sites
+            const existingIndex = recentSites.findIndex(site => site.url === url);
+            
+            if (existingIndex !== -1) {
+                // Update existing site
+                recentSites[existingIndex].visitedAt = now;
+                recentSites[existingIndex].visitedCount = (recentSites[existingIndex].visitedCount || 0) + 1;
+                // Move to beginning
+                const [existingSite] = recentSites.splice(existingIndex, 1);
+                recentSites.unshift(existingSite);
+            } else {
+                // Add new site
+                const newSite = {
+                    id: ++recentIdCounter,
+                    name: name,
+                    url: url,
+                    icon: icon,
+                    visitedAt: now,
+                    visitedCount: 1
+                };
+                recentSites.unshift(newSite);
+            }
+            
+            // Limit the number of recent sites
+            const maxSites = settings.maxRecentSites || 6;
+            if (recentSites.length > maxSites) {
+                recentSites.pop();
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('nexusRecentSites', JSON.stringify(recentSites));
+            
+            // Update display
+            renderRecentSites();
+        }
+
+        // Render recent sites
+        function renderRecentSites() {
+            recentGrid.innerHTML = '';
+            
+            if (recentSites.length === 0) {
+                recentGrid.innerHTML = `
+                    <div class="empty-recent">
+                        <i class="fas fa-history"></i>
+                        <p>No recent sites yet. Click on shortcuts or search to start tracking!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort by most recent
+            const sortedRecentSites = [...recentSites].sort((a, b) => 
+                new Date(b.visitedAt) - new Date(a.visitedAt)
+            );
+            
+            sortedRecentSites.forEach((site, index) => {
+                const recentElement = createRecentSiteElement(site, index);
+                recentGrid.appendChild(recentElement);
+            });
+        }
+
+        // Create recent site element
+        function createRecentSiteElement(site, index) {
+            const recentElement = document.createElement('div');
+            recentElement.className = 'recent-item';
+            recentElement.dataset.siteId = site.id;
+            
+            const timeAgo = getTimeAgo(site.visitedAt);
+            const visitCount = site.visitedCount > 1 ? ` (${site.visitedCount} visits)` : '';
+            
+            recentElement.innerHTML = `
+                <div class="recent-item-actions">
+                    <button class="recent-action-btn delete-recent-btn" title="Remove">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="recent-icon">
+                    <i class="${site.icon}"></i>
+                </div>
+                <div class="recent-info">
+                    <h4>${site.name}</h4>
+                    <span>${timeAgo}${visitCount}</span>
+                </div>
+            `;
+            
+            // Click event - opens site
+            recentElement.addEventListener('click', (e) => {
+                if (!e.target.closest('.recent-item-actions')) {
+                    window.open(site.url, '_blank');
+                    // Update visit time and count
+                    site.visitedAt = new Date().toISOString();
+                    site.visitedCount = (site.visitedCount || 0) + 1;
+                    localStorage.setItem('nexusRecentSites', JSON.stringify(recentSites));
+                    renderRecentSites();
+                }
+            });
+            
+            const deleteBtn = recentElement.querySelector('.delete-recent-btn');
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteRecentSite(site.id);
+            });
+            
+            return recentElement;
+        }
+
+        // Update recent timestamps
+        function updateRecentTimestamps() {
+            const recentItems = document.querySelectorAll('.recent-item');
+            recentItems.forEach(item => {
+                const siteId = parseInt(item.dataset.siteId);
+                const site = recentSites.find(s => s.id === siteId);
+                if (site) {
+                    const timeAgo = getTimeAgo(site.visitedAt);
+                    const visitCount = site.visitedCount > 1 ? ` (${site.visitedCount} visits)` : '';
+                    const timeElement = item.querySelector('.recent-info span');
+                    if (timeElement) {
+                        timeElement.textContent = `${timeAgo}${visitCount}`;
+                    }
+                }
+            });
+        }
+
+        // Render search history
+        function renderSearchHistory() {
+            searchHistoryList.innerHTML = '';
+            
+            if (searchHistory.length === 0) {
+                searchHistoryList.innerHTML = `
+                    <div class="empty-search-history">
+                        <i class="fas fa-search"></i>
+                        <p>No search history yet. Start searching to see your history here!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort by most recent
+            const sortedSearchHistory = [...searchHistory].sort((a, b) => 
+                new Date(b.timestamp) - new Date(a.timestamp)
+            );
+            
+            sortedSearchHistory.forEach((searchItem, index) => {
+                const searchHistoryElement = createSearchHistoryElement(searchItem, index);
+                searchHistoryList.appendChild(searchHistoryElement);
+            });
+        }
+
+        // Create search history element
+        function createSearchHistoryElement(searchItem, index) {
+            const historyElement = document.createElement('div');
+            historyElement.className = 'search-history-item';
+            historyElement.dataset.searchId = searchItem.id;
+            
+            const timeAgo = getTimeAgo(searchItem.timestamp);
+            const searchIcon = searchItem.type === 'url' ? 'fas fa-globe' : 'fas fa-search';
+            
+            historyElement.innerHTML = `
+                <div class="search-history-icon">
+                    <i class="${searchIcon}"></i>
+                </div>
+                <div class="search-history-content">
+                    <div class="search-history-query">${searchItem.query}</div>
+                    <div class="search-history-time">${timeAgo}</div>
+                </div>
+                <div class="search-history-actions">
+                    <button class="search-history-action-btn delete-search-btn" title="Remove">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <button class="search-history-action-btn repeat-search-btn" title="Search Again">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+            `;
+            
+            // Click event - searches again
+            historyElement.addEventListener('click', (e) => {
+                if (!e.target.closest('.search-history-actions')) {
+                    searchInput.value = searchItem.query;
+                    performSearch(searchItem.query);
+                    addToSearchHistory(searchItem.query, searchItem.type);
+                    closeSearchHistory();
+                }
+            });
+            
+            const deleteBtn = historyElement.querySelector('.delete-search-btn');
+            const repeatBtn = historyElement.querySelector('.repeat-search-btn');
+            
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteSearchHistoryItem(searchItem.id);
+            });
+            
+            repeatBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                searchInput.value = searchItem.query;
+                performSearch(searchItem.query);
+                addToSearchHistory(searchItem.query, searchItem.type);
+                closeSearchHistory();
+            });
+            
+            return historyElement;
+        }
+
+        // Add to search history
+        function addToSearchHistory(query, type = 'search') {
+            const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+            if (settings.saveSearchHistory === false) return;
+            
+            const now = new Date().toISOString();
+            
+            // Check if query already exists in search history
+            const existingIndex = searchHistory.findIndex(item => 
+                item.query.toLowerCase() === query.toLowerCase() && item.type === type
+            );
+            
+            if (existingIndex !== -1) {
+                // Update existing search
+                searchHistory[existingIndex].timestamp = now;
+                // Move to beginning
+                const [existingItem] = searchHistory.splice(existingIndex, 1);
+                searchHistory.unshift(existingItem);
+            } else {
+                // Add new search
+                const newSearch = {
+                    id: ++searchHistoryIdCounter,
+                    query: query,
+                    type: type,
+                    timestamp: now
+                };
+                searchHistory.unshift(newSearch);
+            }
+            
+            // Limit the number of search history items
+            const maxItems = settings.maxSearchHistory || 20;
+            if (searchHistory.length > maxItems) {
+                searchHistory.pop();
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('nexusSearchHistory', JSON.stringify(searchHistory));
+            
+            // Update display
+            renderSearchHistory();
+        }
+
+        // Delete search history item
+        function deleteSearchHistoryItem(searchId) {
+            searchHistory = searchHistory.filter(item => item.id !== searchId);
+            localStorage.setItem('nexusSearchHistory', JSON.stringify(searchHistory));
+            renderSearchHistory();
+        }
+
+        // Clear all search history
+        function clearAllSearchHistory() {
+            if (confirm('Clear all search history?')) {
+                searchHistory = [];
+                localStorage.setItem('nexusSearchHistory', JSON.stringify(searchHistory));
+                renderSearchHistory();
+            }
+        }
+
+        // Update search history timestamps
+        function updateSearchHistoryTimestamps() {
+            const searchItems = document.querySelectorAll('.search-history-item');
+            searchItems.forEach(item => {
+                const searchId = parseInt(item.dataset.searchId);
+                const searchItem = searchHistory.find(s => s.id === searchId);
+                if (searchItem) {
+                    const timeAgo = getTimeAgo(searchItem.timestamp);
+                    const timeElement = item.querySelector('.search-history-time');
+                    if (timeElement) {
+                        timeElement.textContent = timeAgo;
+                    }
+                }
+            });
+        }
+
+        // Open search history dropdown
+        function openSearchHistory() {
+            searchHistoryDropdown.classList.add('active');
+            renderSearchHistory();
+        }
+
+        // Close search history dropdown
+        function closeSearchHistory() {
+            searchHistoryDropdown.classList.remove('active');
+        }
+
+        // Get time ago string
+        function getTimeAgo(dateString) {
+            const now = new Date();
+            const past = new Date(dateString);
+            const diffMs = now - past;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} minute${diffMins !== 1 ? 's' : ''} ago`;
+            if (diffHours < 24) return `${diffHours} hour${diffHours !== 1 ? 's' : ''} ago`;
+            if (diffDays < 7) return `${diffDays} day${diffDays !== 1 ? 's' : ''} ago`;
+            if (diffDays < 30) return `${Math.floor(diffDays / 7)} week${Math.floor(diffDays / 7) !== 1 ? 's' : ''} ago`;
+            
+            return past.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        // Delete recent site
+        function deleteRecentSite(siteId) {
+            if (confirm('Remove this site from recent history?')) {
+                recentSites = recentSites.filter(site => site.id !== siteId);
+                localStorage.setItem('nexusRecentSites', JSON.stringify(recentSites));
+                renderRecentSites();
+            }
+        }
+
+        // Clear all recent sites
+        function clearAllRecentSites() {
+            if (confirm('Clear all recent site history?')) {
+                recentSites = [];
+                localStorage.setItem('nexusRecentSites', JSON.stringify(recentSites));
+                renderRecentSites();
+            }
+        }
+
+        // Open add recent site modal
+        function openAddRecentSiteModal() {
+            recentSiteForm.reset();
+            recentSiteModal.style.display = 'flex';
+        }
+
+        // Open profile image modal
+        function openProfileModal() {
+            if (profileImageData) {
+                profilePreviewImage.src = profileImageData;
+                profilePreviewImage.style.display = 'block';
+            } else {
+                profilePreviewImage.style.display = 'none';
+            }
+            profileModal.style.display = 'flex';
+        }
+
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Render notes to the page
+        function renderNotes() {
+            notesList.innerHTML = '';
+            
+            if (notes.length === 0) {
+                notesList.innerHTML = `
+                    <div class="empty-notes">
+                        <i class="fas fa-sticky-note"></i>
+                        <p>No notes yet. Click the + button to add your first note!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const sortedNotes = [...notes].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+            
+            sortedNotes.forEach(note => {
+                const noteElement = document.createElement('div');
+                noteElement.className = 'note';
+                noteElement.dataset.noteId = note.id;
+                noteElement.style.borderLeftColor = note.color;
+                
+                const timeAgo = getTimeAgo(note.updatedAt);
+                const categoryNames = {
+                    'personal': 'Personal',
+                    'work': 'Work',
+                    'ideas': 'Ideas',
+                    'shopping': 'Shopping',
+                    'reminders': 'Reminders'
+                };
+                
+                noteElement.innerHTML = `
+                    <div class="note-header">
+                        <h4>${note.title}</h4>
+                        <div class="note-actions">
+                            <button class="note-action-btn edit-note-btn" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="note-action-btn delete-note-btn" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p>${note.content}</p>
+                    <div class="note-time">
+                        <i class="far fa-clock"></i> ${timeAgo}
+                    </div>
+                    <div class="note-category">${categoryNames[note.category] || note.category}</div>
+                `;
+                
+                const editBtn = noteElement.querySelector('.edit-note-btn');
+                const deleteBtn = noteElement.querySelector('.delete-note-btn');
+                
+                editBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openNoteModal(note.id);
+                });
+                
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteNote(note.id);
+                });
+                
+                notesList.appendChild(noteElement);
+            });
+        }
+
+        // Open note modal
+        function openNoteModal(noteId = null) {
+            currentNoteId = noteId;
+            
+            if (noteId) {
+                const note = notes.find(n => n.id === noteId);
+                document.getElementById('noteTitle').value = note.title;
+                document.getElementById('noteContent').value = note.content;
+                document.getElementById('noteColor').value = note.color;
+                document.getElementById('noteSubmitBtn').textContent = 'Update Note';
+                
+                categoryTags.forEach(tag => {
+                    if (tag.dataset.category === note.category) {
+                        tag.classList.add('selected');
+                    } else {
+                        tag.classList.remove('selected');
+                    }
+                });
+                document.getElementById('noteCategory').value = note.category;
+            } else {
+                noteForm.reset();
+                document.getElementById('noteColor').value = '#6C63FF';
+                document.getElementById('noteSubmitBtn').textContent = 'Save Note';
+                
+                categoryTags.forEach((tag, index) => {
+                    if (index === 0) {
+                        tag.classList.add('selected');
+                    } else {
+                        tag.classList.remove('selected');
+                    }
+                });
+                document.getElementById('noteCategory').value = 'personal';
+            }
+            
+            noteModal.style.display = 'flex';
+        }
+
+        // Open shortcut modal
+        function openShortcutModal(shortcutIndex = -1) {
+            currentShortcutIndex = shortcutIndex;
+            
+            if (shortcutIndex >= 0) {
+                const shortcut = shortcuts[shortcutIndex];
+                document.getElementById('shortcutName').value = shortcut.name;
+                document.getElementById('shortcutUrl').value = shortcut.url;
+                document.getElementById('shortcutIcon').value = shortcut.icon;
+                document.getElementById('shortcutColor').value = shortcut.color;
+            } else {
+                shortcutForm.reset();
+            }
+            
+            shortcutModal.style.display = 'flex';
+        }
+
+        // Delete note
+        function deleteNote(noteId) {
+            if (confirm('Are you sure you want to delete this note?')) {
+                notes = notes.filter(note => note.id !== noteId);
+                localStorage.setItem('nexusNotes', JSON.stringify(notes));
+                renderNotes();
+            }
+        }
+
+        // Delete shortcut
+        function deleteShortcut(index) {
+            if (confirm('Are you sure you want to delete this shortcut?')) {
+                shortcuts.splice(index, 1);
+                localStorage.setItem('nexusShortcuts', JSON.stringify(shortcuts));
+                renderShortcuts();
+            }
+        }
+
+        // Adjust color brightness
+        function adjustColor(color, amount) {
+            let usePound = false;
+            
+            if (color[0] === "#") {
+                color = color.slice(1);
+                usePound = true;
+            }
+            
+            const num = parseInt(color, 16);
+            let r = (num >> 16) + amount;
+            let g = ((num >> 8) & 0x00FF) + amount;
+            let b = (num & 0x0000FF) + amount;
+            
+            r = Math.min(Math.max(0, r), 255);
+            g = Math.min(Math.max(0, g), 255);
+            b = Math.min(Math.max(0, b), 255);
+            
+            return (usePound ? "#" : "") + (b | (g << 8) | (r << 16)).toString(16).padStart(6, '0');
+        }
+
+        // Load settings
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+            
+            if (settings.clockFormat) {
+                document.getElementById('clockFormat').value = settings.clockFormat;
+            }
+            
+            if (settings.animationSpeed) {
+                document.getElementById('animationSpeed').value = settings.animationSpeed;
+                applyAnimationSpeed(settings.animationSpeed);
+            }
+            
+            if (settings.showWeather !== undefined) {
+                document.getElementById('showWeather').checked = settings.showWeather;
+                document.querySelector('.left-panel').style.display = settings.showWeather ? 'block' : 'none';
+            }
+            
+            if (settings.showNotes !== undefined) {
+                document.getElementById('showNotes').checked = settings.showNotes;
+                document.querySelector('.notes-container').style.display = settings.showNotes ? 'block' : 'none';
+            }
+            
+            if (settings.autoTrackRecent !== undefined) {
+                document.getElementById('autoTrackRecent').checked = settings.autoTrackRecent;
+            }
+            
+            if (settings.saveSearchHistory !== undefined) {
+                document.getElementById('saveSearchHistory').checked = settings.saveSearchHistory;
+            }
+            
+            if (settings.maxRecentSites) {
+                document.getElementById('maxRecentSites').value = settings.maxRecentSites;
+            }
+            
+            if (settings.maxSearchHistory) {
+                document.getElementById('maxSearchHistory').value = settings.maxSearchHistory;
+            }
+        }
+
+        // Apply animation speed
+        function applyAnimationSpeed(speed) {
+            const shapes = document.querySelectorAll('.shape');
+            let duration = 15;
+            
+            switch(speed) {
+                case 'slow': duration = 30; break;
+                case 'normal': duration = 15; break;
+                case 'fast': duration = 8; break;
+                case 'none': 
+                    shapes.forEach(shape => shape.style.animation = 'none');
+                    return;
+            }
+            
+            shapes.forEach(shape => {
+                shape.style.animationDuration = `${duration}s`;
+            });
+        }
+
+        // Perform search
+        function performSearch(query = null) {
+            const searchQuery = query || searchInput.value.trim();
+            if (!searchQuery) return;
+            
+            let url;
+            let type = 'search';
+            
+            if (searchQuery.includes('.') && !searchQuery.includes(' ')) {
+                // It's a URL
+                url = searchQuery.startsWith('http') ? searchQuery : `https://${searchQuery}`;
+                type = 'url';
+            } else {
+                // It's a search query
+                url = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;
+                type = 'search';
+            }
+            
+            // Add to search history
+            addToSearchHistory(searchQuery, type);
+            
+            // Track as recent site if it's a URL
+            if (type === 'url') {
+                const siteName = searchQuery.replace(/^https?:\/\//, '').replace('www.', '').split('/')[0];
+                trackSiteVisit(siteName, url, 'fas fa-globe');
+            } else {
+                // For searches, track as a search site
+                const siteName = `Search: ${searchQuery.substring(0, 20)}${searchQuery.length > 20 ? '...' : ''}`;
+                trackSiteVisit(siteName, url, 'fas fa-search');
+            }
+            
+            // Open in a new tab through Uranium so the selected default search engine is respected.
+            if (window.uraniumDashboard?.openNewTab) window.uraniumDashboard.openNewTab(searchQuery);
+            else window.open(url, '_blank');
+            
+            // Clear search input
+            searchInput.value = '';
+            
+            // Close search history dropdown
+            closeSearchHistory();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Logo edit functionality
+            logoEditBtn.addEventListener('click', showLogoEditMode);
+            logoText.addEventListener('click', showLogoEditMode);
+            logoSaveBtn.addEventListener('click', saveLogoText);
+            logoCancelBtn.addEventListener('click', cancelLogoEdit);
+            
+            // Enter key to save logo text
+            logoInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    saveLogoText();
+                }
+            });
+            
+            // Escape key to cancel logo edit
+            logoInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    cancelLogoEdit();
+                }
+            });
+            
+            // Add note button
+            addNoteBtn.addEventListener('click', () => openNoteModal());
+            
+            // Add shortcut button
+            addShortcutBtn.addEventListener('click', () => openShortcutModal());
+            
+            // Add recent site button
+            addManualRecentBtn.addEventListener('click', () => openAddRecentSiteModal());
+            
+            // Profile button
+            profileBtn.addEventListener('click', () => openProfileModal());
+            
+            // Profile modal controls
+            closeProfileModal.addEventListener('click', () => closeModal('profileModal'));
+            
+            profileUploadInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        selectedProfileImage = event.target.result;
+                        profilePreviewImage.src = selectedProfileImage;
+                        profilePreviewImage.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            saveProfileBtn.addEventListener('click', () => {
+                if (selectedProfileImage) {
+                    saveProfileImage(selectedProfileImage);
+                }
+                closeModal('profileModal');
+            });
+            
+            removeProfileBtn.addEventListener('click', () => {
+                removeProfileImage();
+                closeModal('profileModal');
+            });
+            
+            // Weather controls
+            refreshWeatherBtn.addEventListener('click', loadWeatherData);
+            locationBtn.addEventListener('click', async () => {
+                try {
+                    localStorage.removeItem('nexusLocation');
+                    userLocation = null;
+                    await loadWeatherData();
+                } catch (error) {
+                    console.error('Error updating location:', error);
+                }
+            });
+            
+            // Recent controls
+            refreshRecentBtn.addEventListener('click', () => {
+                renderRecentSites();
+            });
+            
+            clearRecentBtn.addEventListener('click', clearAllRecentSites);
+            
+            // Search functionality
+            searchBtn.addEventListener('click', () => {
+                performSearch();
+            });
+            
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            // Search input focus/blur for history dropdown
+            searchInput.addEventListener('focus', () => {
+                openSearchHistory();
+            });
+            
+            // Close search history when clicking outside
+            document.addEventListener('click', (e) => {
+                const searchContainer = document.querySelector('.search-container');
+                if (searchContainer && !searchContainer.contains(e.target)) {
+                    closeSearchHistory();
+                }
+            });
+            
+            // Clear search history button
+            clearSearchHistoryBtn.addEventListener('click', clearAllSearchHistory);
+            
+            // Search suggestion items
+            const suggestionItems = document.querySelectorAll('.search-suggestion-item');
+            suggestionItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const query = item.dataset.query;
+                    searchInput.value = query;
+                    performSearch(query);
+                });
+            });
+            
+            // Close modals
+            document.getElementById('closeNoteModal').addEventListener('click', () => closeModal('noteModal'));
+            document.getElementById('closeShortcutModal').addEventListener('click', () => closeModal('shortcutModal'));
+            document.getElementById('closeRecentModal').addEventListener('click', () => closeModal('recentSiteModal'));
+            document.getElementById('closeSettings').addEventListener('click', () => closeModal('settingsModal'));
+            document.getElementById('cancelNoteBtn').addEventListener('click', () => closeModal('noteModal'));
+            document.getElementById('cancelShortcutBtn').addEventListener('click', () => closeModal('shortcutModal'));
+            document.getElementById('cancelRecentBtn').addEventListener('click', () => closeModal('recentSiteModal'));
+            
+            // Category tags
+            categoryTags.forEach(tag => {
+                tag.addEventListener('click', function() {
+                    categoryTags.forEach(t => t.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('noteCategory').value = this.dataset.category;
+                });
+            });
+            
+            // Note form submission
+            noteForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const now = new Date().toISOString();
+                const noteData = {
+                    id: currentNoteId || ++noteIdCounter,
+                    title: document.getElementById('noteTitle').value,
+                    content: document.getElementById('noteContent').value,
+                    category: document.getElementById('noteCategory').value,
+                    color: document.getElementById('noteColor').value,
+                    updatedAt: now,
+                    createdAt: currentNoteId ? notes.find(n => n.id === currentNoteId).createdAt : now
+                };
+                
+                if (currentNoteId) {
+                    const index = notes.findIndex(n => n.id === currentNoteId);
+                    notes[index] = noteData;
+                } else {
+                    notes.push(noteData);
+                }
+                
+                localStorage.setItem('nexusNotes', JSON.stringify(notes));
+                renderNotes();
+                closeModal('noteModal');
+            });
+            
+            // Shortcut form submission
+            shortcutForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const shortcutData = {
+                    name: document.getElementById('shortcutName').value,
+                    url: document.getElementById('shortcutUrl').value,
+                    icon: document.getElementById('shortcutIcon').value,
+                    color: document.getElementById('shortcutColor').value
+                };
+                
+                if (currentShortcutIndex >= 0) {
+                    shortcuts[currentShortcutIndex] = shortcutData;
+                } else {
+                    shortcuts.push(shortcutData);
+                }
+                
+                localStorage.setItem('nexusShortcuts', JSON.stringify(shortcuts));
+                renderShortcuts();
+                closeModal('shortcutModal');
+            });
+            
+            // Recent site form submission
+            recentSiteForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const siteName = document.getElementById('recentSiteName').value;
+                const siteUrl = document.getElementById('recentSiteUrl').value;
+                const siteIcon = document.getElementById('recentSiteIcon').value;
+                
+                trackSiteVisit(siteName, siteUrl, siteIcon);
+                closeModal('recentSiteModal');
+            });
+            
+            // Theme selection
+            themeOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const theme = this.dataset.theme;
+                    
+                    themeOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    applyTheme(theme);
+                    localStorage.setItem('nexusTheme', theme);
+                });
+            });
+            
+            // Settings buttons
+            document.getElementById('settingsBtn').addEventListener('click', () => {
+                settingsModal.style.display = 'flex';
+            });
+            
+            document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+            
+            // Settings form
+            document.getElementById('clockFormat').addEventListener('change', function() {
+                const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+                settings.clockFormat = this.value;
+                localStorage.setItem('nexusSettings', JSON.stringify(settings));
+                updateClock();
+            });
+            
+            document.getElementById('animationSpeed').addEventListener('change', function() {
+                const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+                settings.animationSpeed = this.value;
+                localStorage.setItem('nexusSettings', JSON.stringify(settings));
+                applyAnimationSpeed(this.value);
+            });
+            
+            document.getElementById('showWeather').addEventListener('change', function() {
+                const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+                settings.showWeather = this.checked;
+                localStorage.setItem('nexusSettings', JSON.stringify(settings));
+                document.querySelector('.left-panel').style.display = this.checked ? 'block' : 'none';
+            });
+            
+            document.getElementById('showNotes').addEventListener('change', function() {
+                const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+                settings.showNotes = this.checked;
+                localStorage.setItem('nexusSettings', JSON.stringify(settings));
+                document.querySelector('.notes-container').style.display = this.checked ? 'block' : 'none';
+            });
+            
+            document.getElementById('autoTrackRecent').addEventListener('change', function() {
+                const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+                settings.autoTrackRecent = this.checked;
+                localStorage.setItem('nexusSettings', JSON.stringify(settings));
+            });
+            
+            document.getElementById('saveSearchHistory').addEventListener('change', function() {
+                const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+                settings.saveSearchHistory = this.checked;
+                localStorage.setItem('nexusSettings', JSON.stringify(settings));
+            });
+            
+            document.getElementById('maxRecentSites').addEventListener('change', function() {
+                const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+                settings.maxRecentSites = parseInt(this.value);
+                localStorage.setItem('nexusSettings', JSON.stringify(settings));
+                
+                // Trim recent sites if needed
+                if (recentSites.length > settings.maxRecentSites) {
+                    recentSites = recentSites.slice(0, settings.maxRecentSites);
+                    localStorage.setItem('nexusRecentSites', JSON.stringify(recentSites));
+                    renderRecentSites();
+                }
+            });
+            
+            document.getElementById('maxSearchHistory').addEventListener('change', function() {
+                const settings = JSON.parse(localStorage.getItem('nexusSettings')) || {};
+                settings.maxSearchHistory = parseInt(this.value);
+                localStorage.setItem('nexusSettings', JSON.stringify(settings));
+                
+                // Trim search history if needed
+                if (searchHistory.length > settings.maxSearchHistory) {
+                    searchHistory = searchHistory.slice(0, settings.maxSearchHistory);
+                    localStorage.setItem('nexusSearchHistory', JSON.stringify(searchHistory));
+                    renderSearchHistory();
+                }
+            });
+            
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                if (confirm('Reset all settings and data to default? This will also reset your dashboard name.')) {
+                    localStorage.removeItem('nexusSettings');
+                    localStorage.removeItem('nexusShortcuts');
+                    localStorage.removeItem('nexusNotes');
+                    localStorage.removeItem('nexusRecentSites');
+                    localStorage.removeItem('nexusSearchHistory');
+                    localStorage.removeItem('nexusLocation');
+                    localStorage.removeItem('nexusProfileImage');
+                    localStorage.removeItem('nexusDashboardName');
+                    location.reload();
+                }
+            });
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === noteModal) closeModal('noteModal');
+                if (e.target === shortcutModal) closeModal('shortcutModal');
+                if (e.target === recentSiteModal) closeModal('recentSiteModal');
+                if (e.target === settingsModal) closeModal('settingsModal');
+                if (e.target === profileModal) closeModal('profileModal');
+                
+                // Close logo edit mode when clicking outside
+                if (!logoContainer.contains(e.target) && logoInputContainer.style.display === 'flex') {
+                    cancelLogoEdit();
+                }
+            });
+        }
+
+        // Apply theme
+        function applyTheme(theme) {
+            const root = document.documentElement;
+            
+            switch(theme) {
+                case 'dark-blue':
+                    root.style.setProperty('--dark', '#1A1A2E');
+                    root.style.setProperty('--card-bg', 'rgba(22, 33, 62, 0.7)');
+                    break;
+                case 'amber':
+                    root.style.setProperty('--dark', '#2D2424');
+                    root.style.setProperty('--primary', '#B85C38');
+                    root.style.setProperty('--secondary', '#E0B0A0');
+                    break;
+                case 'green':
+                    root.style.setProperty('--dark', '#1B4332');
+                    root.style.setProperty('--primary', '#40916C');
+                    root.style.setProperty('--secondary', '#95D5B2');
+                    break;
+                default:
+                    root.style.setProperty('--dark', '#121826');
+                    root.style.setProperty('--primary', '#6C63FF');
+                    root.style.setProperty('--secondary', '#FF6584');
+            }
+        }
+
+        // Toggle fullscreen
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+                document.getElementById('fullscreenBtn').innerHTML = '<i class="fas fa-compress"></i>';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    document.getElementById('fullscreenBtn').innerHTML = '<i class="fas fa-expand"></i>';
+                }
+            }
+        }
+
+        // Load saved theme
+        function loadSavedTheme() {
+            const savedTheme = localStorage.getItem('nexusTheme') || 'default';
+            const themeElement = document.querySelector(`[data-theme="${savedTheme}"]`);
+            if (themeElement) {
+                themeOptions.forEach(opt => opt.classList.remove('active'));
+                themeElement.classList.add('active');
+                applyTheme(savedTheme);
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+            loadSavedTheme();
+        });
+        // Native Uranium browser integration: bookmarks and recent history.
+        function renderUraniumOverview(state) {
+            const bookmarks = state?.bookmarks || [];
+            const history = state?.history || [];
+            const bookmarkCount = document.getElementById('uraniumBookmarkCount');
+            const historyCount = document.getElementById('uraniumHistoryCount');
+            const savedRoot = document.getElementById('uraniumSavedSites');
+            const recentRoot = document.getElementById('uraniumRecentSites');
+            if (!bookmarkCount || !historyCount || !savedRoot || !recentRoot) return;
+            bookmarkCount.textContent = bookmarks.length;
+            historyCount.textContent = history.length;
+            savedRoot.replaceChildren(); recentRoot.replaceChildren();
+            const addSite = (root, title, url, icon) => {
+                const button = document.createElement('button'); button.className = 'overview-site'; button.type = 'button';
+                const glyph = document.createElement('i'); glyph.className = icon;
+                const label = document.createElement('span'); label.textContent = title || url;
+                button.append(glyph, label); button.title = url;
+                button.addEventListener('click', () => window.uraniumDashboard?.openURL(url)); root.append(button);
+            };
+            if (!bookmarks.length) { const empty=document.createElement('span');empty.className='overview-empty';empty.textContent='Your bookmarks will appear here.';savedRoot.append(empty); }
+            bookmarks.slice(0,7).forEach(b=>addSite(savedRoot,b.title,b.url,'fas fa-bookmark'));
+            if (!history.length) { const empty=document.createElement('span');empty.className='overview-empty';empty.textContent='Your browsing activity will appear here.';recentRoot.append(empty); }
+            history.slice(0,7).forEach(h=>addSite(recentRoot,h.title,h.url,'fas fa-arrow-up-right-from-square'));
+        }
+        if (window.uraniumDashboard) {
+            window.uraniumDashboard.getState().then(renderUraniumOverview).catch(()=>{});
+            window.uraniumDashboard.onState(renderUraniumOverview);
+            document.getElementById('uraniumContinueBtn')?.addEventListener('click',()=>window.uraniumDashboard.openNewTab('newtab'));
+        }
+
+
+        // Phase 4 dashboard personalization: 12 selectable home presets.
+        (() => {
+            const presets = [
+                ['aurora','Aurora','Vibrant gradients and balanced widgets','#51458b','#12616b'],
+                ['bento','Bento Grid','Compact modular cards','#354d79','#1a2945'],
+                ['minimal','Minimal','Quiet workspace with less visual noise','#39445c','#182236'],
+                ['focus','Focus Mode','Large clock and centered search','#38496a','#202b43'],
+                ['productivity','Productivity','Task-first workspace for daily work','#24594d','#1a2c43'],
+                ['newsroom','Newsroom','Wide content area for updates','#344a70','#24334b'],
+                ['developer','Developer','Cool technical palette and workspace','#15516a','#153047'],
+                ['glass','Glassmorphism','Translucent panels and soft blur','#66528e','#1b5863'],
+                ['midnight','Midnight','Deep dark, low-distraction look','#292d4d','#101426'],
+                ['ocean','Ocean','Calm blue and teal atmosphere','#155273','#12424f'],
+                ['sunset','Sunset','Warm plum and dusk-inspired palette','#6d385b','#3b3459'],
+                ['classic','Classic','Simple familiar browser dashboard','#405a82','#253652']
+            ];
+            const modal=document.getElementById('uraniumCustomize'), grid=document.getElementById('presetGrid');
+            if(!modal||!grid)return;
+            let selected=localStorage.getItem('uraniumHomeLayout')||'aurora';
+            const render=()=>{grid.replaceChildren();presets.forEach(([id,name,desc,a,b])=>{const card=document.createElement('button');card.type='button';card.className='preset-card'+(selected===id?' active':'');card.dataset.preset=id;card.innerHTML=`<span class="preset-preview" style="--preview-a:${a};--preview-b:${b}"><i></i><i></i><i></i></span><strong>${name}</strong><small>${desc}</small>`;card.addEventListener('click',()=>{selected=id;render();});grid.append(card);});};
+            const apply=()=>{document.body.dataset.layout=localStorage.getItem('uraniumHomeLayout')||'aurora';document.body.dataset.density=localStorage.getItem('uraniumHomeDensity')||'comfortable';const accents={violet:'#8278ff',cyan:'#42d5e8',emerald:'#43d6a0',amber:'#f3bd64',rose:'#fa83ad'};document.documentElement.style.setProperty('--uranium-accent',accents[localStorage.getItem('uraniumHomeAccent')||'violet']);};
+            const savedDensity=localStorage.getItem('uraniumHomeDensity')||'comfortable',savedAccent=localStorage.getItem('uraniumHomeAccent')||'violet';document.getElementById('homeDensity').value=savedDensity;document.getElementById('homeAccent').value=savedAccent;apply();render();
+            document.getElementById('openCustomize').addEventListener('click',()=>modal.classList.add('open'));
+            document.getElementById('closeCustomize').addEventListener('click',()=>modal.classList.remove('open'));
+            modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
+            document.getElementById('saveHomeCustomize').addEventListener('click',()=>{localStorage.setItem('uraniumHomeLayout',selected);localStorage.setItem('uraniumHomeDensity',document.getElementById('homeDensity').value);localStorage.setItem('uraniumHomeAccent',document.getElementById('homeAccent').value);apply();modal.classList.remove('open');});
+            document.querySelectorAll('[data-open-panel]').forEach(btn=>btn.addEventListener('click',()=>window.uraniumDashboard?.openPanel(btn.dataset.openPanel)));
+            document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open');});
+        })();
+
+    </script>
+</body>
+</html>

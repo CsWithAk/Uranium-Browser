@@ -1,0 +1,63 @@
+{
+  "name": "uranium-mini-browser",
+  "version": "2.2.0",
+  "description": "Uranium desktop browser with stabilized multi-window profiles, privacy controls, site data manager and diagnostics",
+  "main": "src/main.js",
+  "author": "Uranium",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "check": "node --check src/main.js && node --check src/chrome-preload.js && node --check src/preload.js && node --check src/private-preload.js && node --check src/private.js && node --check src/browser.js && node scripts/verify-project.js",
+    "dist:win": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable",
+    "test:smoke": "node scripts/verify-project.js"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.uranium.browser",
+    "productName": "Uranium Browser",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!**/*.map",
+      "!**/.DS_Store"
+    ],
+    "win": {
+      "icon": "src/assets/uranium-icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Uranium Browser"
+    },
+    "portable": {
+      "artifactName": "Uranium-Browser-${version}-Portable.${ext}"
+    }
+  }
+}

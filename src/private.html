@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';">
+<title>Uranium — Private Browsing</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf4ff;font:13px 'Segoe UI',sans-serif}.private-toolbar{height:66px;display:flex;align-items:center;gap:9px;padding:10px 14px;background:#111b2d;border-bottom:1px solid #293750}.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:1.5px;color:#7be6d2;white-space:nowrap}.brand img{width:28px;height:28px}.actions{display:flex;gap:5px}.actions button,.go{height:36px;min-width:36px;border:1px solid #34445f;border-radius:9px;background:#1a2940;color:#edf4ff;cursor:pointer}.actions button:disabled{opacity:.35;cursor:default}.address{height:38px;flex:1;min-width:100px;border:1px solid #3a4a67;border-radius:11px;background:#0b1424;color:#fff;padding:0 14px;outline:none}.address:focus{border-color:#29d5b6}.go{background:#6557df;border:0;font-weight:800}.private-badge{padding:7px 10px;border:1px solid #7059a8;border-radius:20px;color:#d7c8ff;font-size:11px;white-space:nowrap}.private-info{position:absolute;top:88px;left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 32px));padding:24px;border:1px solid #354563;border-radius:18px;background:#121e32;box-shadow:0 18px 55px #0008;text-align:center}.private-info h1{font-size:23px;margin:0 0 10px}.private-info p{color:#a6b5cf;line-height:1.6;margin:8px 0}.private-info .icon{font-size:42px;margin-bottom:10px}.private-info strong{color:#e6d9ff}@media(max-width:760px){.brand span{display:none}.private-badge{display:none}.private-toolbar{gap:5px;padding:8px}.actions{gap:3px}}
+</style>
+</head>
+<body>
+<header class="private-toolbar"><div class="brand"><img src="assets/uranium-atom.webp" alt=""><span>URANIUM</span></div><div class="actions"><button id="back" title="Back">←</button><button id="forward" title="Forward">→</button><button id="reload" title="Reload">↻</button></div><form id="addressForm" style="display:flex;flex:1;gap:7px"><input id="address" class="address" autocomplete="off" spellcheck="false" placeholder="Search privately or enter a website address"><button class="go" aria-label="Go">↵</button></form><span class="private-badge">◐ Private browsing</span></header>
+<section class="private-info"><div class="icon">◐</div><h1>You've gone private</h1><p>Pages you visit in this private window won't be saved to Uranium browsing history. Cookies and site data are temporary and will be cleared when you close this window.</p><p><strong>Downloads you save will remain on your device.</strong> Your activity may still be visible to websites, your employer or school, and your internet service provider.</p></section>
+<script src="private.js"></script>
+</body></html>
