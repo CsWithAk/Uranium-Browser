@@ -3,7 +3,7 @@ dist/
 release/
 .DS_Store
 Thumbs.db
-README.md
+README1.md
 
 # Local OAuth configuration (never commit credentials)
 .env
