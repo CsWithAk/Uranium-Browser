@@ -11,9 +11,11 @@
 
 ### Browse Freely. Stay in Your Comfort. Experience a Better Web.
 
-**Uranium Browser** is a modern, privacy-focused desktop web browser built with Electron and Chromium. Designed to provide a clean browsing experience with multi-profile isolation, built-in ad and tracker protection, secure local password management, and practical productivity tools.
+**Uranium Browser** is an open-source desktop browser project focused on a clean browsing experience, practical privacy controls, separate browser profiles, local password management, and everyday productivity features.
 
-Uranium brings browsing, privacy, and personalization together in one desktop application — giving users more control over their everyday web experience.
+Built with **Electron, Chromium, and JavaScript**, Uranium combines a customizable start page with familiar browser tools and profile-based browsing environments.
+
+The project is evolving, and contributions from developers, designers, testers, and documentation writers are welcome.
 
 <p align="center">
   <a href="https://github.com/CsWithAk/Uranium-Browser">
@@ -189,23 +191,24 @@ Before installing Uranium Browser from source, make sure you have:
 - npm.
 - Git.
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/CsWithAk/Uranium-Browser.git
-```
-
-### 2. Navigate to the Project
-
-```bash
 cd Uranium-Browser
 ```
 
-### 3. Install Dependencies
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
+
+### 3. Configure optional Google sign-in
+
+Google account sign-in is optional. Uranium can be launched and used without Google OAuth credentials.
+
+If you want to test **Continue with Google**, follow the [Google OAuth setup](#google-oauth-setup-for-developers) below and create a local `.env` file in the project root.
 
 ### 4. Start and use Uranium Browser without installation
 
@@ -247,6 +250,68 @@ Build artifacts are generated inside:
 ```text
 release/
 ```
+
+---
+
+## Google OAuth setup for developers
+
+Uranium's optional Google account sign-in uses the **OAuth 2.0 authorization-code flow with PKCE (S256)**. It opens the user's system browser for Google authentication and receives the authorization response through a temporary loopback listener on `127.0.0.1` using a dynamically selected local port.
+
+**Every developer testing Google sign-in should create and use their own Google OAuth Desktop app credentials.** Do not put personal credentials in a commit, issue, pull request, screenshot, or public message.
+
+### 1. Create a Google Cloud project
+1. Open the [Google Cloud Console](https://console.cloud.google.com/).
+2. Create a project or select an existing project.
+3. Open **Google Auth Platform** and configure the OAuth consent screen, branding and audience details requested by Google.
+4. If the app is in External / Testing mode, add your Google account under **Test users**.
+
+### 2. Create Desktop OAuth credentials
+1. Open **Google Auth Platform → Clients** (or **APIs & Services → Credentials**, depending on the console interface).
+2. Select **Create client**.
+3. Choose **Desktop app** as the application type.
+4. Name it, for example, `Uranium Browser - Local Development`.
+5. Create the client and copy its **Client ID**. Google also displays a client secret.
+
+Uranium currently requests the basic OpenID Connect scopes `openid email profile` for account identity. No additional Google API scopes are required for this sign-in feature as implemented.
+
+### 3. Create your local `.env` file
+
+In the repository root, copy `.env.example` to a new file named `.env`:
+
+```env
+URANIUM_GOOGLE_CLIENT_ID=YOUR_DESKTOP_OAUTH_CLIENT_ID.apps.googleusercontent.com
+URANIUM_GOOGLE_CLIENT_SECRET=YOUR_DESKTOP_OAUTH_CLIENT_SECRET
+```
+
+Replace the placeholders with credentials from your own Google Cloud project.
+
+**Client secret note:** The current implementation can attempt the PKCE token exchange without a client secret; the secret is optional in the code. Google classifies installed desktop apps as public clients that cannot keep a secret confidential. PKCE is the important protection. If you choose to provide the generated desktop client secret, keep it in your local ignored `.env` file and never commit it.
+
+### 4. Run and test
+
+```bash
+npm start
+```
+
+Open the account/profile panel and choose **Continue with Google**. Uranium opens the system browser for sign-in. After consent, return to the Uranium application.
+
+### OAuth troubleshooting
+
+| Problem | What to check |
+|---|---|
+| Google sign-in is not configured | Confirm `.env` is in the repository root and the Client ID variable name is exact |
+| `redirect_uri_mismatch` | Confirm the OAuth client type is **Desktop app**; do not create a Web application client for this flow |
+| `access_denied` | Check that your account is listed as a test user if the consent screen is in Testing |
+| Token exchange fails | Recheck the Client ID and, if configured, the optional Client Secret; confirm system time and network connectivity |
+| Callback does not complete | Check whether local security software is blocking the temporary `127.0.0.1` listener |
+
+**Credential safety**
+- `.env` and `.env.*` are ignored by `.gitignore`; `.env.example` is intentionally tracked.
+- Never replace placeholders in `.env.example` with real credentials.
+- If credentials are accidentally committed, rotate/revoke them in Google Cloud Console immediately.
+- Never ask another contributor to share their OAuth client secret.
+
+Read Google's current guidance: [OAuth 2.0 for Desktop Apps](https://developers.google.com/identity/protocols/oauth2/native-app) · [OAuth 2.0 best practices](https://developers.google.com/identity/protocols/oauth2/resources/best-practices).
 
 ---
 
